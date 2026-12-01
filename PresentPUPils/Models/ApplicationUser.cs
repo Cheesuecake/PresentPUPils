@@ -25,6 +25,8 @@ namespace PresentPUPils.Models
 
         public bool IsAdmin { get; set; } = false;
 
+        public string? ProfilePictureUrl { get; set; }
+
         public string FullName => string.IsNullOrWhiteSpace(MiddleName) ? $"{FirstName} {LastName}".Trim() : $"{FirstName} {MiddleName} {LastName}".Trim();
     }
 }

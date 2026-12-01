@@ -19,6 +19,9 @@ namespace PresentPUPils.Models
         [Required]
         public string Status { get; set; } = "Present"; // Present, Absent, Late, Excused
 
+        public int? AttendanceSessionId { get; set; }
+        public AttendanceSessions? AttendanceSession { get; set; }
+
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     }
 }
