@@ -33,7 +33,6 @@ namespace PresentPUPils.Models
         public string ClassCode { get; set; } = string.Empty;
 
         public ICollection<ClassEnrollment> Enrollments { get; set; } = new List<ClassEnrollment>();
-        public ICollection<ClassEnrollment> ClassEnrollments { get; set; } = new List<ClassEnrollment>();
         public ICollection<AttendanceSessions> AttendanceSessions { get; set; } = new List<AttendanceSessions>();
         public ICollection<AttendanceRecord> AttendanceRecords { get; set; } = new List<AttendanceRecord>();
     }
