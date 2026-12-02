@@ -1,0 +1,38 @@
+﻿
+@{
+    ViewData["Title"] = "Log In";
+}
+
+<main class="login-page" id="loginView">
+
+    <section class="brand-panel">
+        <a asp-controller="Home" asp-action="Index" title="Back to home">
+            <img src="~/favicon.png" alt="Present PUPils Logo" class="brand-logo">
+        </a>
+        <h1>Present PUPils:<br>Attendance<br>Manager System</h1>
+    </section>
+
+    <section class="form-panel">
+        <div class="login-card">
+            <h2>LOG IN</h2>
+
+            <form id="loginForm" novalidate>
+                <label for="webmail">PUP Webmail:</label>
+                <input type="email" id="webmail" name="webmail" autocomplete="username">
+
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" autocomplete="current-password">
+
+                <a asp-controller="Account" asp-action="ForgotPassword" class="forgot">Forgot password</a>
+
+                <p class="form-error" id="loginError" role="alert"></p>
+
+                <button type="submit" class="login-btn">Log In</button>
+            </form>
+
+            <p class="no-account">
+                No account yet? <a href="#">Create account</a>
+            </p>
+        </div>
+    </section>
+</main>
