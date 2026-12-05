@@ -1,0 +1,259 @@
+﻿:root {
+    /* Colors */
+    --color-maroon-dark: #5e221b;
+    --color-maroon-light: #6b2a22;
+    --color-panel-bg-top: #e8dedb;
+    --color-panel-bg-bottom: #cbbab6;
+    --color-gold-top: #e3d6ad;
+    --color-gold-mid: #d3b85e;
+    --color-gold-bottom: #b38a12;
+    --color-btn-top: #c41d1d;
+    --color-btn-bottom: #8a0c0c;
+    --color-btn-border: #4a0707;
+    --color-text-brand: #d89b96;
+    --color-text-dark: #1f1b18;
+    --color-text-heading: #595550;
+    --color-link-red: #b01717;
+    --color-input-bg: #f7f7f7;
+    --color-border-dark: #3a3226;
+    --color-white: #ffffff;
+    --color-error: #9e0b0b;
+    /* Fonts */
+    --font-serif: Georgia, "Times New Roman", Times, serif;
+    --font-sans: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    color: var(--color-text-dark);
+}
+
+/* Two-Column Flexbox Layout */
+.login-page {
+    display: flex;
+    flex-direction: row;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* Left Panel */
+.brand-panel {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 2rem;
+    background-color: var(--color-maroon-dark);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px), linear-gradient(135deg, var(--color-maroon-light), var(--color-maroon-dark));
+    background-size: 16px 16px, 100% 100%;
+}
+
+.brand-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 440px;
+}
+
+.brand-logo {
+    width: 190px;
+    height: auto;
+    margin-bottom: 1.75rem;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+
+.brand-title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-family: var(--font-serif);
+    font-size: 2.35rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-text-brand);
+    text-shadow: -1.5px -1.5px 0 #1f0a08, 1.5px -1.5px 0 #1f0a08, -1.5px 1.5px 0 #1f0a08, 1.5px 1.5px 0 #1f0a08, 0px 3px 5px rgba(0, 0, 0, 0.5);
+}
+
+/* Right Panel */
+.form-panel {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 2rem;
+    background-color: var(--color-panel-bg-top);
+    background-image: radial-gradient(rgba(130, 105, 100, 0.12) 1px, transparent 1px), linear-gradient(180deg, var(--color-panel-bg-top) 0%, var(--color-panel-bg-bottom) 100%);
+    background-size: 16px 16px, 100% 100%;
+}
+
+/* Gold Gradient Card */
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 2.75rem 2.5rem 2.25rem;
+    border-radius: 12px;
+    border: 1.5px solid var(--color-border-dark);
+    background: linear-gradient( 180deg, var(--color-gold-top) 0%, var(--color-gold-mid) 55%, var(--color-gold-bottom) 100% );
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.card-title {
+    text-align: center;
+    font-family: var(--font-serif);
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--color-text-heading);
+    text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.45), -1px -1px 0 #2b2927;
+    margin-bottom: 1.75rem;
+}
+
+/* Form Elements */
+.login-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+}
+
+.form-label {
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+    margin-bottom: 0.35rem;
+}
+
+.form-control {
+    width: 100%;
+    height: 38px;
+    padding: 0 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    color: var(--color-text-dark);
+    background-color: var(--color-input-bg);
+    border: 1px solid #6e6659;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .form-control:focus {
+        border-color: var(--color-maroon-dark);
+        box-shadow: 0 0 0 2px rgba(94, 34, 27, 0.25);
+    }
+
+/* Validation Messages */
+.validation-summary {
+    color: var(--color-error);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.validation-error {
+    color: var(--color-error);
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 0.25rem;
+    min-height: 1em;
+}
+
+/* Links & Submit Button */
+.forgot-password-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -0.25rem;
+    margin-bottom: 1.35rem;
+}
+
+.button-row {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+.btn-login {
+    padding: 0.55rem 1.85rem;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-white);
+    background: linear-gradient(180deg, var(--color-btn-top) 0%, var(--color-btn-bottom) 100%);
+    border: 1.5px solid var(--color-btn-border);
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 4px rgba(0, 0, 0, 0.3);
+    transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+    .btn-login:hover {
+        filter: brightness(1.08);
+    }
+
+    .btn-login:active {
+        transform: translateY(1px);
+    }
+
+.register-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-text-dark);
+}
+
+.link-accent {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--color-link-red);
+    text-decoration: none;
+}
+
+    .link-accent:hover {
+        text-decoration: underline;
+    }
+
+/* Responsive Stacking on Mobile/Tablet */
+@media (max-width: 768px) {
+    .login-page {
+        flex-direction: column;
+    }
+
+    .brand-panel {
+        padding: 2rem 1.5rem;
+    }
+
+    .brand-logo {
+        width: 130px;
+        margin-bottom: 1rem;
+    }
+
+    .brand-title {
+        font-size: 1.75rem;
+    }
+
+    .form-panel {
+        padding: 2rem 1.25rem;
+    }
+
+    .login-card {
+        padding: 2rem 1.5rem;
+    }
+}

@@ -8,56 +8,55 @@ namespace PresentPUPils.Controllers
 {
     public class AccountController : Controller
     {
+        private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly RoleManager<IdentityRole> _roleManager;
 
-        public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, RoleManager<IdentityRole> roleManager)
+        public AccountController(
+            SignInManager<ApplicationUser> signInManager,
+            UserManager<ApplicationUser> userManager,
+            RoleManager<IdentityRole> roleManager)
         {
+            _signInManager = signInManager;
             _userManager = userManager;
             _signInManager = signInManager;
             _roleManager = roleManager;
         }
 
         [HttpGet]
-        public IActionResult Login(string? returnUrl = null)
-        {
-            ViewData["ReturnUrl"] = returnUrl;
-            return View();
-        }
-        //Webmail Confirmation
+        public IActionResult Login() => View();
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(string email, string password, string? returnUrl = null)
+        public async Task<IActionResult> Login(LoginViewModel model)
         {
-            var user = await _userManager.FindByEmailAsync(email);
-            if (user == null)
+            if (!ModelState.IsValid) return View(model);
+
+            // Find the user by email, then sign in with their actual username
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user != null)
             {
-                ModelState.AddModelError(string.Empty, "Invalid PUP Webmail or password.");
-                return View();
+                var result = await _signInManager.PasswordSignInAsync(
+                    user, model.Password, isPersistent: false, lockoutOnFailure: false);
+
+                if (result.Succeeded)
+                    return RedirectToAction("Index", "Home");
             }
 
-            var result = await _signInManager.PasswordSignInAsync(user.UserName!, password, isPersistent: false, lockoutOnFailure: false);
-            if (!result.Succeeded)
-            {
-                ModelState.AddModelError(string.Empty, "Invalid PUP Webmail or password.");
-                return View();
-            }
-
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-            {
-                return Redirect(returnUrl);
-            }
-
-            if (await _userManager.IsInRoleAsync(user, "Professor"))
-                return RedirectToAction("Index", "Professor");
-            if (await _userManager.IsInRoleAsync(user, "Secretary"))
-                return RedirectToAction("Index", "Secretary");
-            if (await _userManager.IsInRoleAsync(user, "Student"))
-                return RedirectToAction("Index", "Student");
-
-            return RedirectToAction("Index", "Home");
+            ModelState.AddModelError("", "Invalid email or password.");
+            return View(model);
         }
+
+        [HttpPost]
+        public async Task<IActionResult> Logout()
+        {
+            await _signInManager.SignOutAsync();
+            return RedirectToAction("Login");
+        }
+
+        [HttpGet]
+        public IActionResult AccessDenied() => Content("Access denied.");
 
         [HttpGet]
         public IActionResult Register() => View(new RegisterViewModel());

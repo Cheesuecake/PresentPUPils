@@ -5,7 +5,7 @@ namespace PresentPUPils.Models
     public class RegisterViewModel
     {
         [Required, Display(Name = "Last Name")]
-        public string LastName {  get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
 
         [Required, Display(Name = "First Name")]
         public string FirstName { get; set; } = string.Empty;
@@ -22,10 +22,10 @@ namespace PresentPUPils.Models
 
         [Required, DataType(DataType.Password)]
         [Display(Name = "Confirm Password")]
-        public string ConfirmPassword { get; set;} = string.Empty;
+        public string ConfirmPassword { get; set; } = string.Empty;
 
         [Required]
-        public string Role {  get; set; } = "Student";
+        public string Role { get; set; } = "Student";
 
         public string? Faculty { get; set; }
         public string? Course { get; set; }
