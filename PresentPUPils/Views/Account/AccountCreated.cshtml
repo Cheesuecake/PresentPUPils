@@ -1,0 +1,57 @@
+﻿@{
+    ViewData["Title"] = "Account Created";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Account Created | Present PUPils</title>
+
+    <link rel="stylesheet" href="@Url.Content("~/css/account-created.css")" />
+</head>
+
+<body>
+
+    <main class="page">
+        <section class="success-card">
+
+            <header class="brand">
+                <div class="brand-logo">
+                    <img src="@Url.Content("~/images/logo.png.png")"
+                         alt="Present PUPils Logo" />
+                </div>
+
+                <div class="brand-copy">
+                    <p>Present PUPils:</p>
+                    <h1>Attendance Manager System</h1>
+                </div>
+            </header>
+
+            <div class="success-content">
+
+                <div class="success-heading">
+                    <h2>Account Created!</h2>
+                    <p>Your account is now ready.</p>
+                </div>
+
+                <h3>Welcome, @(ViewBag.Name)!</h3>
+
+                <p class="welcome">
+                    You can now log in to your Present PUPils account.
+                </p>
+
+                <a href="@Url.Action("Login", "Account")" class="login-button">
+                    Log In
+                </a>
+
+            </div>
+
+        </section>
+    </main>
+
+</body>
+</html>

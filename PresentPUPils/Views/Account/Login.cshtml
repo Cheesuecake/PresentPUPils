@@ -1,110 +1,114 @@
-<<<<<<< HEAD
-﻿
+@model PresentPUPils.Models.LoginViewModel
+
 @{
     ViewData["Title"] = "Log In";
 }
+
+<link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
 
 <main class="login-page" id="loginView">
 
     <section class="brand-panel">
+
         <a asp-controller="Home" asp-action="Index" title="Back to home">
-            <img src="~/favicon.png" alt="Present PUPils Logo" class="brand-logo">
+            <img src="~/images/logo.png.png"
+                 alt="Present PUPils Logo"
+                 class="brand-logo">
         </a>
-        <h1>Present PUPils:<br>Attendance<br>Manager System</h1>
+
+        <h1 class="brand-title">
+            Present PUPils:<br>
+            Attendance<br>
+            Manager System
+        </h1>
+
     </section>
 
     <section class="form-panel">
+
         <div class="login-card">
-            <h2>LOG IN</h2>
 
-            <form id="loginForm" novalidate>
-                <label for="webmail">PUP Webmail:</label>
-                <input type="email" id="webmail" name="webmail" autocomplete="username">
+            <h2 class="card-title">LOG IN</h2>
 
-                <label for="password">Password:</label>
-                <input type="password" id="password" name="password" autocomplete="current-password">
+            <form id="loginForm"
+                  asp-controller="Account"
+                  asp-action="Login"
+                  method="post"
+                  novalidate>
 
-                <a asp-controller="Account" asp-action="ForgotPassword" class="forgot">Forgot password</a>
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="validation-summary"></div>
+
+                <div class="form-group">
+
+                    <label asp-for="Email" class="form-label">
+                        PUP Webmail:
+                    </label>
+
+                    <input asp-for="Email"
+                           type="email"
+                           id="webmail"
+                           class="form-control"
+                           autocomplete="username">
+
+                    <span asp-validation-for="Email"
+                          class="validation-error"></span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="Password" class="form-label">
+                        Password:
+                    </label>
+
+                    <input asp-for="Password"
+                           type="password"
+                           id="password"
+                           class="form-control"
+                           autocomplete="current-password">
+
+                    <span asp-validation-for="Password"
+                          class="validation-error"></span>
+
+                </div>
+
+                <div class="forgot-password-row">
+
+                    <a asp-controller="Account"
+                       asp-action="ForgotPassword"
+                       class="link-accent forgot">
+                        Forgot password
+                    </a>
+
+                </div>
 
                 <p class="form-error" id="loginError" role="alert"></p>
 
-                <button type="submit" class="login-btn">Log In</button>
+                <div class="button-row">
+
+                    <button type="submit" class="btn-login login-btn">
+                        Log In
+                    </button>
+
+                </div>
+
             </form>
 
-            <p class="no-account">
-                No account yet? <a href="#">Create account</a>
+            <p class="register-row no-account">
+                No account yet?
+
+                <a asp-controller="Account"
+                   asp-action="Signup"
+                   class="link-accent">
+                    Create account
+                </a>
             </p>
+
         </div>
+
     </section>
+
 </main>
-=======
-﻿@model PresentPUPils.Models.LoginViewModel
-@{
-    ViewData["Title"] = "Log In";
-    Layout = null;
-}
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Present PUPils: Attendance Manager System</title>
-    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
-</head>
-<body>
-    <main class="login-page">
-        <!-- Left Column: Brand & Title -->
-        <section class="brand-panel">
-            <div class="brand-content">
-                <img src="~/images/logo.png" alt="Present PUPils Logo" class="brand-logo" />
-                <h1 class="brand-title">
-                    <span>Present PUPils:</span>
-                    <span>Attendance</span>
-                    <span>Manager System</span>
-                </h1>
-            </div>
-        </section>
-
-        <!-- Right Column: Login Form Card -->
-        <section class="form-panel">
-            <div class="login-card">
-                <h2 class="card-title">LOG IN</h2>
-
-                <form asp-controller="Account" asp-action="Login" method="post" class="login-form">
-                    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
-
-                    <div class="form-group">
-                        <label asp-for="Email" class="form-label">PUP Webmail:</label>
-                        <input asp-for="Email" type="email" class="form-control" autocomplete="email" />
-                        <span asp-validation-for="Email" class="validation-error"></span>
-                    </div>
-
-                    <div class="form-group">
-                        <label asp-for="Password" class="form-label">Password:</label>
-                        <input asp-for="Password" type="password" class="form-control" autocomplete="current-password" />
-                        <span asp-validation-for="Password" class="validation-error"></span>
-                    </div>
-
-                    <div class="forgot-password-row">
-                        <a asp-controller="Account" asp-action="ForgotPassword" class="link-accent">Forgot password</a>
-                    </div>
-
-                    <div class="button-row">
-                        <button type="submit" class="btn-login">Log In</button>
-                    </div>
-
-                    <div class="register-row">
-                        <span>No account yet?</span>
-                        <a asp-controller="Account" asp-action="Register" class="link-accent">Create account</a>
-                    </div>
-                </form>
-            </div>
-        </section>
-    </main>
-
-    <script src="~/lib/jquery/dist/jquery.js"></script>
-    <partial name="_ValidationScriptsPartial" />
-</body>
-</html>
->>>>>>> origin/master

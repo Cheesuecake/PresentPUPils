@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿
+using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 
 namespace PresentPUPils.Models
@@ -15,6 +16,9 @@ namespace PresentPUPils.Models
         public string MiddleName { get; set; } = string.Empty;
 
         [StringLength(100)]
+        public string? Program { get; set; }
+
+        [StringLength(100)]
         public string? Faculty { get; set; }
 
         [StringLength(50)]
@@ -27,6 +31,9 @@ namespace PresentPUPils.Models
 
         public string? ProfilePictureUrl { get; set; }
 
-        public string FullName => string.IsNullOrWhiteSpace(MiddleName) ? $"{FirstName} {LastName}".Trim() : $"{FirstName} {MiddleName} {LastName}".Trim();
+        public string FullName =>
+            string.IsNullOrWhiteSpace(MiddleName)
+                ? $"{FirstName} {LastName}".Trim()
+                : $"{FirstName} {MiddleName} {LastName}".Trim();
     }
 }

@@ -222,6 +222,10 @@ namespace PresentPUPils.Migrations
                     b.Property<string>("ProfilePictureUrl")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Program")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("Section")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");

@@ -1,0 +1,159 @@
+﻿
+@{
+    ViewData["Title"] = "Sign Up";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Present PUPils – Create an Account</title>
+
+    <link rel="stylesheet"
+          href="~/css/signup.css"
+          asp-append-version="true" />
+</head>
+
+<body>
+
+    <main class="page">
+
+       
+
+        <div class="signup-layout">
+
+            <aside class="brand-panel">
+
+                <img class="brand-logo"
+     src="~/images/logo.png.png"
+     alt="Present PUPils Logo" />
+
+                <div class="brand-name">
+                    <h1>Present PUPils:</h1>
+                    <p>Attendance</p>
+                    <p>Manager System</p>
+                </div>
+
+            </aside>
+
+            <section class="form-area">
+
+                <div class="account-card">
+
+                    <h2>CREATE AN ACCOUNT</h2>
+                    <div asp-validation-summary="All" class="validation-errors"></div>
+
+                    <form id="signup-form"
+      asp-controller="Account"
+      asp-action="Signup"
+      method="post">
+
+                        <div class="field">
+                            <label for="last-name">Last Name</label>
+                            <input
+                                id="last-name"
+                                name="lastName"
+                                type="text"
+                                required
+                            />
+                        </div>
+
+                        <div class="field">
+                            <label for="first-name">First Name</label>
+                            <input
+                                id="first-name"
+                                name="firstName"
+                                type="text"
+                                required
+                            />
+                        </div>
+
+                        <div class="field">
+                            <label for="middle-name">Middle Name (optional)</label>
+                            <input
+                                id="middle-name"
+                                name="middleName"
+                                type="text"
+                            />
+                        </div>
+
+                        <div class="field">
+                            <label for="webmail">PUP Webmail</label>
+                            <input
+                                id="webmail"
+                                name="webmail"
+                                type="email"
+                                required
+                            />
+                        </div>
+
+                        <div class="field-row">
+
+                            <div class="field">
+                                <label for="password">Password</label>
+                                <input
+                                    id="password"
+                                    name="password"
+                                    type="password"
+                                    required
+                                />
+                            </div>
+
+                            <div class="field">
+                                <label for="confirm-password">Confirm Password</label>
+                                <input
+                                    id="confirm-password"
+                                    name="confirmPassword"
+                                    type="password"
+                                    required
+                                />
+                            </div>
+                            
+                        </div>
+
+                        <div class="field-row">
+
+                            <div class="field">
+                                <label for="role">Role</label>
+
+                                <select id="role" name="role" required>
+                                    <option value="" selected disabled>Select Role</option>
+                                    <option value="student">Student</option>
+                                    <option value="professor">Professor</option>
+                                </select>
+                            </div>
+
+                            <div class="field">
+                                <label for="program">Program</label>
+
+                                <select id="program" name="program" required>
+                                    <option value="" selected disabled>Select Program</option>
+                                    <option value="computer-science">Computer Science</option>
+                                    <option value="information-technology">Information Technology</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="submit-row">
+                            <button type="submit">Create account</button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script src="~/js/signup.js"
+            asp-append-version="true"></script>
+
+</body>
+</html>

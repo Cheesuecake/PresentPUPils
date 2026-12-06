@@ -1,93 +1,122 @@
-﻿// SETTINGS 
+﻿
+/* =====================================================
+   SETTINGS
+   ===================================================== */
 
+// PUP Webmail domain
 const PUP_DOMAIN = "@iskolarngbayan.pup.edu.ph";
+/* =====================================================
+   MAIN SITE: PAGES, NAVIGATION, DOTS, ARROWS
+   ===================================================== */
+const siteView = document.getElementById("siteView");
 
-// MAIN SITE: PAGES, NAVIGATION, DOTS, ARROWS 
+if (siteView) {
+    const pages = siteView.querySelectorAll(".page");
+    const navigationLinks = siteView.querySelectorAll(".navigation a");
+    const dots = siteView.querySelectorAll(".slider-dots button");
+    const arrows = siteView.querySelectorAll(".page-arrow");
+    let currentPage = 0;
+    // CHANGE PAGE function showPage(pageIndex)
 
-const pages = document.querySelectorAll(".page");
-const navigationLinks = document.querySelectorAll(".navigation a");
-const dots = document.querySelectorAll(".slider-dots button");
-const arrows = document.querySelectorAll(".page-arrow");
-
-let currentPage = 0;
-
-function showPage(pageIndex) {
-    if (!pages.length) return;
-
+{
     currentPage = (pageIndex + pages.length) % pages.length;
 
     pages.forEach((page, index) => {
-        page.classList.toggle("active", index === currentPage);
-    });
+            page.classList.toggle("active", index === currentPage);
+        });
 
     navigationLinks.forEach((link, index) => {
-        link.classList.toggle("active", index === currentPage);
-    });
+            link.classList.toggle("active", index === currentPage);
+        });
 
     dots.forEach(dot => {
-        dot.classList.toggle(
-            "active",
-            Number(dot.dataset.page) === currentPage
-        );
-    });
+            dot.classList.toggle(
+                "active",
+                Number(dot.dataset.page) === currentPage
+            );
+        });
 }
 
+
+// NAVIGATION LINKS
 navigationLinks.forEach(link => {
-    link.addEventListener("click", function (event) {
-        event.preventDefault();
-        showPage(Number(this.dataset.page));
-    });
-});
 
+        link.addEventListener("click", function (event) {
+
+            event.preventDefault();
+
+            showPage(Number(this.dataset.page));
+
+        });
+
+    });
+
+
+// SLIDER DOTS
 dots.forEach(dot => {
-    dot.addEventListener("click", function () {
-        showPage(Number(this.dataset.page));
-    });
-});
 
+        dot.addEventListener("click", function () {
+
+            showPage(Number(this.dataset.page));
+
+        });
+
+    });
+
+
+// LEFT AND RIGHT ARROWS
 arrows.forEach(arrow => {
-    arrow.addEventListener("click", function () {
-        if (this.classList.contains("right-arrow")) {
-            showPage(currentPage + 1);
-        } else {
-            showPage(currentPage - 1);
-        }
-    });
-});
 
-// SIGN UP PLACEHOLDER
+        arrow.addEventListener("click", function () {
 
-const signup = document.querySelector(".signup");
+            if (this.classList.contains("right-arrow")) {
+                showPage(currentPage + 1);
+            } else {
+                showPage(currentPage - 1);
+            }
 
-if (signup) {
-    signup.addEventListener("click", function (event) {
-        event.preventDefault();
+        });
+
     });
 }
 
-// CONTACT FORM DEMO 
+
+/* =====================================================
+   CONTACT FORM DEMO
+   ===================================================== */
 
 const contactForm = document.getElementById("contactForm");
 
 if (contactForm) {
+
     contactForm.addEventListener("submit", function (event) {
+
         event.preventDefault();
+
         alert("Your message has been submitted!");
+
         contactForm.reset();
+
     });
 }
 
-// SHARED FORM HELPERS 
 
+/* =====================================================
+   SHARED FORM HELPERS
+   ===================================================== */
+
+// Shows an error message and highlights the field
 function setError(errorBox, message, field) {
-    errorBox.textContent = message;
+    errorBox .textContent = message;
 
     if (field) {
-        field.classList.add("invalid");
-        field.focus();
+        field .classList.add("invalid");
+        field .focus();
     }
 }
 
+
+// Returns an error message, or "" if the webmail is valid
 function checkWebmail(value) {
     const email = value.trim().toLowerCase();
 
@@ -102,16 +131,23 @@ function checkWebmail(value) {
     return "";
 }
 
+
+// Remove error styling while typing
 function clearOnInput(field, errorBox) {
-    if (!field || !errorBox) return;
 
     field.addEventListener("input", function () {
+
         field.classList.remove("invalid");
+
         errorBox.textContent = "";
+
     });
 }
 
-// LOG IN 
+
+/* =====================================================
+   LOG IN
+   ===================================================== */
 
 const loginForm = document.getElementById("loginForm");
 
@@ -120,36 +156,125 @@ if (loginForm) {
     const password = document.getElementById("password");
     const loginError = document.getElementById("loginError");
 
-    loginForm.addEventListener("submit", function (event) {
-        event.preventDefault();
+    if (webmail && password && loginError) {
 
-        webmail.classList.remove("invalid");
-        password.classList.remove("invalid");
-        loginError.textContent = "";
+        loginForm.addEventListener("submit", function (event) {
 
-        const emailProblem = checkWebmail(webmail.value);
+            webmail.classList.remove("invalid");
+            password.classList.remove("invalid");
 
-        if (emailProblem) {
-            setError(loginError, emailProblem, webmail);
-            return;
-        }
+            loginError.textContent = "";
 
-        if (password.value === "") {
-            setError(loginError, "Please enter your password.", password);
-            return;
-        }
+            const emailProblem = checkWebmail(webmail.value);
 
-        
-        alert("Logged in successfully!");
-        loginForm.reset();
-    });
+            if (emailProblem) {
 
-    clearOnInput(webmail, loginError);
-    clearOnInput(password, loginError);
+                event.preventDefault();
+
+                setError(loginError, emailProblem, webmail);
+
+                return;
+
+            }
+
+            if (password.value === "") {
+
+                event.preventDefault();
+
+                setError(
+                    loginError,
+                    "Please enter your password.",
+                    password
+                );
+
+            }
+
+        });
+
+        clearOnInput(webmail, loginError);
+        clearOnInput(password, loginError);
+    }
 }
 
-  // FORGOT PASSWORD + POPUP
-   
+
+/* =====================================================
+   SIGN UP
+   ===================================================== */
+
+const registerForm = document.getElementById("registerForm");
+
+if (registerForm) {
+    const registerEmail = document.getElementById("registerEmail");
+    const registerPassword = document.getElementById("registerPassword");
+    const confirmPassword = document.getElementById("confirmPassword");
+    const registerError = document.getElementById("registerError");
+
+    if (
+        registerEmail &&
+        registerPassword &&
+        confirmPassword &&
+        registerError
+    ) {
+
+        registerForm.addEventListener("submit", function (event) {
+
+            registerEmail.classList.remove("invalid");
+            registerPassword.classList.remove("invalid");
+            confirmPassword.classList.remove("invalid");
+
+            registerError.textContent = "";
+
+            const emailProblem = checkWebmail(registerEmail.value);
+
+            if (emailProblem) {
+
+                event.preventDefault();
+
+                setError(registerError, emailProblem, registerEmail);
+
+                return;
+
+            }
+
+            if (registerPassword.value.length < 8) {
+
+                event.preventDefault();
+
+                setError(
+                    registerError,
+                    "Password must be at least 8 characters.",
+                    registerPassword
+                );
+
+                return;
+
+            }
+
+            if (registerPassword.value !== confirmPassword.value) {
+
+                event.preventDefault();
+
+                setError(
+                    registerError,
+                    "Passwords do not match.",
+                    confirmPassword
+                );
+
+            }
+
+        });
+
+        clearOnInput(registerEmail, registerError);
+        clearOnInput(registerPassword, registerError);
+        clearOnInput(confirmPassword, registerError);
+    }
+}
+
+
+/* =====================================================
+   FORGOT PASSWORD + SUCCESS POPUP
+   ===================================================== */
+
 const resetForm = document.getElementById("resetForm");
 
 if (resetForm) {
@@ -158,37 +283,60 @@ if (resetForm) {
     const linkModal = document.getElementById("linkModal");
     const okayBtn = document.getElementById("okayBtn");
 
-    resetForm.addEventListener("submit", function (event) {
-        event.preventDefault();
+    if (resetEmail && resetError && linkModal && okayBtn) {
+        // FORM SUBMISSION resetForm.addEventListener("submit", function (event) {
 
-        resetEmail.classList.remove("invalid");
-        resetError.textContent = "";
+            event.preventDefault();
 
-        const emailProblem = checkWebmail(resetEmail.value);
+            resetEmail.classList.remove("invalid");
 
-        if (emailProblem) {
-            setError(resetError, emailProblem, resetEmail);
-            return;
-        }
+            resetError.textContent = "";
 
-        // DEMO ONLY: replace with actual password reset request
-        linkModal.hidden = false;
-        okayBtn.focus();
-    });
+            const emailProblem = checkWebmail(resetEmail.value);
 
-    clearOnInput(resetEmail, resetError);
+            if (emailProblem) {
 
-    function closeModal() {
-        linkModal.hidden = true;
-        resetForm.reset();
-        window.location.href = "/Account/Login";
+                setError(resetError, emailProblem, resetEmail);
+
+                return;
+
+            }
+
+            // DEMO ONLY
+            linkModal.hidden = false;
+
+            okayBtn.focus();
+
+        });
+        // CLEAR ERROR WHILE TYPING clearOnInput(resetEmail, resetError);
+        // CLOSE SUCCESS POPUP function closeModal()
+
+{
+    linkModal .hidden = true;
+    resetForm .reset();
+    resetError .textContent = "";
+    resetEmail .classList.remove("invalid");
+    // Return to Login page const redirectUrl = okayBtn.dataset.redirect;
+
+    if (redirectUrl) {
+        window .location.href = redirectUrl;
     }
+}
 
-    okayBtn.addEventListener("click", closeModal);
 
-    document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape" && !linkModal.hidden) {
-            closeModal();
-        }
-    });
+// OKAY BUTTON
+okayBtn.addEventListener("click", closeModal);
+
+
+// CLOSE USING ESCAPE KEY
+document.addEventListener("keydown", function (event) {
+
+            if (event.key === "Escape" && !linkModal.hidden) {
+
+                closeModal();
+
+            }
+
+        });
+}
 }
