@@ -291,7 +291,7 @@ namespace PresentPUPils.Migrations
 
                     b.HasIndex("StudentId");
 
-                    b.ToTable("AttendanceRecords");
+                    b.ToTable("AttendanceRecords", (string)null);
                 });
 
             modelBuilder.Entity("PresentPUPils.Models.AttendanceSessions", b =>
@@ -313,7 +313,7 @@ namespace PresentPUPils.Migrations
                     b.HasIndex("ClassSectionId", "SessionDate")
                         .IsUnique();
 
-                    b.ToTable("AttendanceSessions");
+                    b.ToTable("AttendanceSessions", (string)null);
                 });
 
             modelBuilder.Entity("PresentPUPils.Models.ClassEnrollment", b =>
@@ -341,7 +341,7 @@ namespace PresentPUPils.Migrations
                     b.HasIndex("ClassSectionId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("ClassEnrollments");
+                    b.ToTable("ClassEnrollments", (string)null);
                 });
 
             modelBuilder.Entity("PresentPUPils.Models.ClassSection", b =>
@@ -396,7 +396,7 @@ namespace PresentPUPils.Migrations
 
                     b.HasIndex("ProfessorId");
 
-                    b.ToTable("ClassSections");
+                    b.ToTable("ClassSections", (string)null);
                 });
 
             modelBuilder.Entity("PresentPUPils.Models.Student", b =>
@@ -432,7 +432,7 @@ namespace PresentPUPils.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Students");
+                    b.ToTable("Students", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
