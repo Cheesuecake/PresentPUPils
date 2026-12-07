@@ -13,5 +13,20 @@ namespace PresentPUPils.Controllers
         {
             return View();
         }
+
+        public IActionResult StudentClasses()
+        {
+            return View();
+        }
+
+        public IActionResult StudentClassList()
+        {
+            return View();
+        }
+
+        public IActionResult SecretaryClasses()
+        {
+            return View();
+        }
     }
 }
