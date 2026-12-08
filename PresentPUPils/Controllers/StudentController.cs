@@ -4,57 +4,105 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PresentPUPils.Data;
 using PresentPUPils.Models;
-using System.Reflection.Metadata.Ecma335;
+using PresentPUPils.Services;
 
 namespace PresentPUPils.Controllers
 {
-    [Authorize(Roles = "Student")]
+    [Authorize(Roles = "Student,Secretary")]
     public class StudentController : Controller
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IWarningStatusService _warningStatusService;
 
-        public StudentController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public StudentController(
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager,
+            IWarningStatusService warningStatusService)
         {
             _context = context;
             _userManager = userManager;
+            _warningStatusService = warningStatusService;
         }
 
         public async Task<IActionResult> Index(string? search)
         {
-            var userId = _userManager.GetUserId(User)!;
-            var classes = await _context.ClassEnrollments.Where(e => e.UserId == userId && e.ClassSection != null && !e.ClassSection.IsArchived).Select(e => e.ClassSection!).ToListAsync();
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var query = _context.ClassEnrollments
+                .Include(e => e.ClassSection)
+                .Where(e => e.StudentId == userId && e.ClassSection != null && !e.ClassSection.IsArchived);
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                classes = classes.Where(c => c.SubjectName.Contains(search, StringComparison.OrdinalIgnoreCase) || c.Section.Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
+                var term = search.Trim();
+                query = query.Where(e =>
+                    e.ClassSection!.SubjectName.Contains(term) ||
+                    e.ClassSection.Section.Contains(term) ||
+                    e.ClassSection.ClassCode.Contains(term) ||
+                    (e.ClassSection.Course != null && e.ClassSection.Course.Contains(term)));
             }
 
-            return View(classes);
+            var enrollments = await query.ToListAsync();
+
+            var statusMap = await _context.AttendanceStatuses
+                .Where(s => s.StudentId == userId)
+                .ToDictionaryAsync(s => s.ClassSectionId);
+
+            ViewBag.StatusMap = statusMap;
+            return View(enrollments);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> JoinClass(string classCode)
         {
-                var userId = _userManager.GetUserId(User)!;
-            var classSection = await _context.ClassSections.FirstOrDefaultAsync(c => c.ClassCode == classCode.Trim() && !c.IsArchived);
-
-                if (classSection != null)
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
             {
-                var alreadyEnrolled = await _context.ClassEnrollments.AnyAsync(e => e.ClassSectionId == classSection.Id && e.UserId == userId);
-
-                if (!alreadyEnrolled)
-                {
-                    _context.ClassEnrollments.Add(new ClassEnrollment
-                    {
-                        ClassSectionId = classSection.Id,
-                        UserId = userId
-                    });
-                    await _context.SaveChangesAsync();
-                }
+                return Challenge();
             }
 
+            if (string.IsNullOrWhiteSpace(classCode))
+            {
+                TempData["Error"] = "Please enter a valid class code.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var normalizedCode = classCode.Trim();
+            var classSection = await _context.ClassSections
+                .FirstOrDefaultAsync(c => c.ClassCode == normalizedCode && !c.IsArchived);
+
+            if (classSection == null)
+            {
+                TempData["Error"] = "Class not found or is archived.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var alreadyEnrolled = await _context.ClassEnrollments
+                .AnyAsync(e => e.ClassSectionId == classSection.Id && e.StudentId == userId);
+
+            if (alreadyEnrolled)
+            {
+                TempData["Error"] = "You are already enrolled in this class.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            _context.ClassEnrollments.Add(new ClassEnrollment
+            {
+                ClassSectionId = classSection.Id,
+                StudentId = userId,
+                IsSecretary = false
+            });
+
+            await _context.SaveChangesAsync();
+            await _warningStatusService.RecalculateAndSaveAsync(userId, classSection.Id);
+
+            TempData["Success"] = $"Successfully joined {classSection.SubjectName} ({classSection.Section}).";
             return RedirectToAction(nameof(Index));
         }
 
@@ -62,16 +110,66 @@ namespace PresentPUPils.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UnenrollClass(int classId)
         {
-            var userId = _userManager.GetUserId(User)!;
-            var enrollment = await _context.ClassEnrollments.FirstOrDefaultAsync(e => e.ClassSectionId == classId && e.UserId == userId);
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var enrollment = await _context.ClassEnrollments
+                .FirstOrDefaultAsync(e => e.ClassSectionId == classId && e.StudentId == userId);
 
             if (enrollment != null)
             {
                 _context.ClassEnrollments.Remove(enrollment);
+
+                var status = await _context.AttendanceStatuses
+                    .FirstOrDefaultAsync(s => s.ClassSectionId == classId && s.StudentId == userId);
+
+                if (status != null)
+                {
+                    _context.AttendanceStatuses.Remove(status);
+                }
+
                 await _context.SaveChangesAsync();
+                TempData["Success"] = "You have unenrolled from the class.";
             }
 
             return RedirectToAction(nameof(Index));
+        }
+
+        public async Task<IActionResult> Attendance(int classId)
+        {
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var enrollment = await _context.ClassEnrollments
+                .Include(e => e.ClassSection)
+                .FirstOrDefaultAsync(e => e.ClassSectionId == classId && e.StudentId == userId);
+
+            if (enrollment == null || enrollment.ClassSection == null)
+            {
+                return Forbid();
+            }
+
+            var records = await _context.AttendanceRecords
+                .Include(r => r.AttendanceSession)
+                .Where(r => r.StudentId == userId &&
+                            r.AttendanceSession != null &&
+                            r.AttendanceSession.ClassSectionId == classId)
+                .OrderByDescending(r => r.AttendanceSession!.SessionDate)
+                .ToListAsync();
+
+            var attendanceStatus = await _warningStatusService.RecalculateAndSaveAsync(userId, classId);
+
+            ViewBag.ClassSection = enrollment.ClassSection;
+            ViewBag.AttendanceStatus = attendanceStatus;
+            ViewBag.IsClassSecretary = enrollment.IsSecretary;
+
+            return View(records);
         }
     }
 }

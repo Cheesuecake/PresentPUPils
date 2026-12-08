@@ -22,26 +22,61 @@ namespace PresentPUPils.Controllers
         public async Task<IActionResult> Index(string? search)
         {
             var userId = _userManager.GetUserId(User);
-            var query = _context.ClassSections.Where(c => c.ProfessorId == userId && !c.IsArchived);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var query = _context.ClassSections
+                .Where(c => c.ProfessorId == userId && !c.IsArchived);
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                query = query.Where(c => c.SubjectName.Contains(search) || c.Section.Contains(search) || (c.Course != null && c.Course.Contains(search)));
+                var term = search.Trim();
+                query = query.Where(c =>c.SubjectName.Contains(term) || c.Section.Contains(term) || (c.Course != null && c.Course.Contains(term)));
             }
 
             return View(await query.ToListAsync());
+        }
+
+        public async Task<IActionResult> ClassDetails(int id)
+        {
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var classSection = await _context.ClassSections
+                .FirstOrDefaultAsync(c => c.Id == id && c.ProfessorId == userId);
+
+            if (classSection == null)
+            {
+                return NotFound();
+            }
+
+            var enrollments = await _context.ClassEnrollments.Include(e => e.Student).Where(e => e.ClassSectionId == id).OrderBy(e => e.Student!.LastName).ToListAsync();
+
+            var statuses = await _context.AttendanceStatuses.Where(s => s.ClassSectionId == id).ToDictionaryAsync(s => s.StudentId);
+
+            var sessions = await _context.AttendanceSessions.Where(s => s.ClassSectionId == id).OrderByDescending(s => s.SessionDate).ToListAsync();
+
+            ViewBag.ClassSection = classSection;
+            ViewBag.Statuses = statuses;
+            ViewBag.Sessions = sessions;
+
+            return View(enrollments);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddClass(string subjectName, string? course, string? yearLevel, string section, string? schedule)
         {
-            var UserId = _userManager.GetUserId(User);
-            if (string.IsNullOrEmpty(UserId))
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
             {
                 return Challenge();
             }
-
 
             var classSection = new ClassSection
             {
@@ -51,7 +86,7 @@ namespace PresentPUPils.Controllers
                 Section = section.Trim(),
                 Schedule = schedule?.Trim(),
                 ClassCode = await GenerateUniqueClassCodeAsync(),
-                ProfessorId = UserId
+                ProfessorId = userId
             };
 
             _context.ClassSections.Add(classSection);
@@ -64,6 +99,11 @@ namespace PresentPUPils.Controllers
         public async Task<IActionResult> DeleteClass(int id)
         {
             var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
             var classSection = await _context.ClassSections.FirstOrDefaultAsync(c => c.Id == id && c.ProfessorId == userId);
 
             if (classSection != null)
@@ -79,6 +119,19 @@ namespace PresentPUPils.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddAttendanceFolder(int classId, DateTime sessionDate)
         {
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var ownsClass = await _context.ClassSections.AnyAsync(c => c.Id == classId && c.ProfessorId == userId);
+
+            if (!ownsClass)
+            {
+                return Forbid();
+            }
+
             var exists = await _context.AttendanceSessions.AnyAsync(s => s.ClassSectionId == classId && s.SessionDate.Date == sessionDate.Date);
 
             if (!exists)
@@ -91,7 +144,87 @@ namespace PresentPUPils.Controllers
                 await _context.SaveChangesAsync();
             }
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(ClassDetails), new { id = classId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AssignSecretary(int classId, string studentId)
+        {
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var classSection = await _context.ClassSections.FirstOrDefaultAsync(c => c.Id == classId && c.ProfessorId == userId);
+
+            if (classSection == null)
+            {
+                return Forbid();
+            }
+
+            var enrollments = await _context.ClassEnrollments.Where(e => e.ClassSectionId == classId).ToListAsync();
+
+            var targetEnrollment = enrollments.FirstOrDefault(e => e.StudentId == studentId);
+            if (targetEnrollment == null)
+            {
+                TempData["Error"] = "Student is not enrolled in this class.";
+                return RedirectToAction(nameof(ClassDetails), new { id = classId });
+            }
+
+            // Clear previous secretary flag for this class and assign the selected student
+            foreach (var item in enrollments)
+            {
+                item.IsSecretary = (item.StudentId == studentId);
+            }
+
+            var studentUser = await _userManager.FindByIdAsync(studentId);
+            if (studentUser != null && !await _userManager.IsInRoleAsync(studentUser, "Secretary"))
+            {
+                await _userManager.AddToRoleAsync(studentUser, "Secretary");
+            }
+
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Class secretary assigned successfully.";
+            return RedirectToAction(nameof(ClassDetails), new { id = classId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveStudent(int classId, string studentId)
+        {
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var ownsClass = await _context.ClassSections.AnyAsync(c => c.Id == classId && c.ProfessorId == userId);
+
+            if (!ownsClass)
+            {
+                return Forbid();
+            }
+
+            var enrollment = await _context.ClassEnrollments.FirstOrDefaultAsync(e => e.ClassSectionId == classId && e.StudentId == studentId);
+
+            if (enrollment != null)
+            {
+                _context.ClassEnrollments.Remove(enrollment);
+
+                var status = await _context.AttendanceStatuses.FirstOrDefaultAsync(s => s.ClassSectionId == classId && s.StudentId == studentId);
+
+                if (status != null)
+                {
+                    _context.AttendanceStatuses.Remove(status);
+                }
+
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Student removed from the class.";
+            }
+
+            return RedirectToAction(nameof(ClassDetails), new { id = classId });
         }
 
         private async Task<string> GenerateUniqueClassCodeAsync()
@@ -106,8 +239,5 @@ namespace PresentPUPils.Controllers
                     return code;
             }
         }
-
-
-
     }
 }

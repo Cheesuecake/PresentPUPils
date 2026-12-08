@@ -3,14 +3,14 @@ using PresentPUPils.Models;
 
 namespace PresentPUPils.Data
 {
-    public class DbSeeder
+    public static class DbSeeder
     {
-        public static async Task SeedRoleAndAdminAsync(IServiceProvider serviceProvider)
+        public static async Task SeedRolesAndAdminAsync(IServiceProvider serviceProvider)
         {
             var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-            string[] roles = { "Admin", "Professor", "Student", "Secretary", "President" };
+            string[] roles = { "Professor", "Student", "Secretary", "ClassPresident" };
 
             foreach (var role in roles)
             {
@@ -20,25 +20,27 @@ namespace PresentPUPils.Data
                 }
             }
 
-            var adminEmail = "admin@pup.edu.ph";
-            var existingAdmin = await userManager.FindByEmailAsync(adminEmail);
-
-            if (existingAdmin == null)
+            // Optional default Professor seed account for quick testing
+            var defaultProfEmail = "prof.demo@pup.edu.ph";
+            var existingProf = await userManager.FindByEmailAsync(defaultProfEmail);
+            if (existingProf == null)
             {
-                var adminUser = new ApplicationUser
+                var prof = new ApplicationUser
                 {
-                    UserName = adminEmail,
-                    Email = adminEmail,
-                    FirstName = "Admin",
-                    LastName = "User",
-                    IsAdmin = true,
-                    EmailConfirmed = true
+                    UserName = defaultProfEmail,
+                    Email = defaultProfEmail,
+                    EmailConfirmed = true,
+                    FirstName = "Demo",
+                    LastName = "Professor",
+                    Faculty = "CCIS",
+                    Course = "BSCS",
+                    IsAdmin = false
                 };
 
-                var createResult = await userManager.CreateAsync(adminUser, "Admin@123");
-                if (createResult.Succeeded)
+                var result = await userManager.CreateAsync(prof, "Prof@12345");
+                if (result.Succeeded)
                 {
-                    await userManager.AddToRoleAsync(adminUser, "Admin");
+                    await userManager.AddToRoleAsync(prof, "Professor");
                 }
             }
         }

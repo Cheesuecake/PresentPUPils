@@ -7,8 +7,8 @@ namespace PresentPUPils.Models
         public int Id { get; set; }
 
         [Required]
-        public int StudentId { get; set; }
-        public Student? Student { get; set; }
+       public string StudentId { get; set; } = string.Empty;
+        public ApplicationUser? Student { get; set; }
 
         public int? ClassSectionId { get; set; }
         public ClassSection? ClassSection { get; set; }

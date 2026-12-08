@@ -7,54 +7,49 @@ namespace PresentPUPils.Data
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-            : base(options) { }
+            : base(options)
+        {
+        }
 
-        public DbSet<Student> Students { get; set; }
         public DbSet<ClassSection> ClassSections { get; set; }
         public DbSet<ClassEnrollment> ClassEnrollments { get; set; }
-        public DbSet<AttendanceRecord> AttendanceRecords { get; set; }
         public DbSet<AttendanceSessions> AttendanceSessions { get; set; }
+        public DbSet<AttendanceRecord> AttendanceRecords { get; set; }
+        public DbSet<AttendanceStatus> AttendanceStatuses { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
-            base.OnModelCreating(builder); //required for IdentityDbContext
+            base.OnModelCreating(builder);
 
             builder.Entity<ClassSection>()
                 .HasIndex(c => c.ClassCode)
                 .IsUnique();
 
             builder.Entity<ClassEnrollment>()
-                .HasIndex(e => new { e.ClassSectionId, e.UserId })
+                .HasIndex(e => new { e.ClassSectionId, e.StudentId })
                 .IsUnique();
 
-            builder.Entity<AttendanceSessions>()
-                .HasIndex(s => new { s.ClassSectionId, s.SessionDate })
+            builder.Entity<AttendanceStatus>()
+                .HasIndex(s => new { s.ClassSectionId, s.StudentId })
                 .IsUnique();
 
             builder.Entity<ClassEnrollment>()
-                .HasOne(e => e.ClassSection)
-                .WithMany(c => c.Enrollments)
-                .HasForeignKey(e => e.ClassSectionId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            builder.Entity<ClassEnrollment>()
-                .HasOne(e => e.User)
+                .HasOne(e => e.Student)
                 .WithMany()
-                .HasForeignKey(e => e.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            // Prevents accidental deletion of Students or ClassSections on AttendanceRecords
-            builder.Entity<AttendanceRecord>()
-                .HasOne(a => a.Student)
-                .WithMany(s => s.AttendanceRecords)
-                .HasForeignKey(a => a.StudentId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .HasForeignKey(e => e.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.Entity<AttendanceRecord>()
-                .HasOne(a => a.ClassSection)
-                .WithMany(c => c.AttendanceRecords)
-                .HasForeignKey(a => a.ClassSectionId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .HasOne(r => r.Student)
+                .WithMany()
+                .HasForeignKey(r => r.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<AttendanceStatus>()
+                .HasOne(s => s.Student)
+                .WithMany()
+                .HasForeignKey(s => s.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

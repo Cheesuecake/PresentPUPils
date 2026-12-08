@@ -1,0 +1,99 @@
+﻿using Microsoft.EntityFrameworkCore;
+using PresentPUPils.Data;
+using PresentPUPils.Models;
+
+namespace PresentPUPils.Services
+{
+    public interface IWarningStatusService
+    {
+        AttendanceStatus Evaluate(string studentId, int classSectionId, IEnumerable<AttendanceRecord> records);
+        Task<AttendanceStatus> RecalculateAndSaveAsync(string studentId, int classSectionId);
+    }
+
+    public class WarningStatusService : IWarningStatusService
+    {
+        private readonly ApplicationDbContext _context;
+
+        // Configurable syllabus thresholds: 3 Lates = 1 Absence; 2 Absences = 1st Warning; 3+ Absences = 2nd Warning
+        private const int LatesPerAbsence = 3;
+        private const int FirstWarningThreshold = 2;
+        private const int SecondWarningThreshold = 3;
+
+        public WarningStatusService(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        public AttendanceStatus Evaluate(string studentId, int classSectionId, IEnumerable<AttendanceRecord> records)
+        {
+            var recordList = records.ToList();
+
+            int presentCount = recordList.Count(r => string.Equals(r.Status, "Present", StringComparison.OrdinalIgnoreCase));
+            int lateCount = recordList.Count(r => string.Equals(r.Status, "Late", StringComparison.OrdinalIgnoreCase));
+            int absentCount = recordList.Count(r => string.Equals(r.Status, "Absent", StringComparison.OrdinalIgnoreCase));
+
+            int effectiveAbsences = absentCount + (lateCount / LatesPerAbsence);
+
+            WarningLevel level;
+            string label;
+
+            if (effectiveAbsences >= SecondWarningThreshold)
+            {
+                level = WarningLevel.SecondWarning;
+                label = "2nd Warning";
+            }
+            else if (effectiveAbsences >= FirstWarningThreshold)
+            {
+                level = WarningLevel.FirstWarning;
+                label = "1st Warning";
+            }
+            else
+            {
+                level = WarningLevel.Safe;
+                label = "Safe";
+            }
+
+            return new AttendanceStatus
+            {
+                StudentId = studentId,
+                ClassSectionId = classSectionId,
+                PresentCount = presentCount,
+                LateCount = lateCount,
+                AbsentCount = absentCount,
+                EffectiveAbsences = effectiveAbsences,
+                Level = level,
+                StatusLabel = label,
+                LastEvaluatedAt = DateTime.UtcNow
+            };
+        }
+
+        public async Task<AttendanceStatus> RecalculateAndSaveAsync(string studentId, int classSectionId)
+        {
+            var records = await _context.AttendanceRecords.Include(r => r.AttendanceSession).Where(r => r.StudentId == studentId && r.AttendanceSession != null && r.AttendanceSession.ClassSectionId == classSectionId).ToListAsync();
+
+            var evaluated = Evaluate(studentId, classSectionId, records);
+
+            var existing = await _context.AttendanceStatuses
+                .FirstOrDefaultAsync(s => s.StudentId == studentId && s.ClassSectionId == classSectionId);
+
+            if (existing == null)
+            {
+                _context.AttendanceStatuses.Add(evaluated);
+                existing = evaluated;
+            }
+            else
+            {
+                existing.PresentCount = evaluated.PresentCount;
+                existing.LateCount = evaluated.LateCount;
+                existing.AbsentCount = evaluated.AbsentCount;
+                existing.EffectiveAbsences = evaluated.EffectiveAbsences;
+                existing.Level = evaluated.Level;
+                existing.StatusLabel = evaluated.StatusLabel;
+                existing.LastEvaluatedAt = evaluated.LastEvaluatedAt;
+            }
+
+            await _context.SaveChangesAsync();
+            return existing;
+        }
+    }
+}
