@@ -1,0 +1,96 @@
+﻿@{
+    ViewData["Title"] = "Student Page";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Coustard&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/student-page.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/join-modal.css" asp-append-version="true" />
+    @section Scripts {
+        <script src="~/js/student-page.js" asp-append-version="true"></script>
+    }
+</head>
+<body>
+    <div class="student-page">
+        <div class="bg">
+            <img class="rectangle" src="~/images/present pupils png/whitebg-stpage.png" />
+            <img class="image" src="~/images/image-1.png" />
+        </div>
+        <div class="welcome">
+            <img class="present-pupils-logo" src="~/images/logo.png.png" />
+            <div class="text-wrapper">Welcome, [Student Name]!</div>
+        </div>
+        <div class="classes">
+            <div class="div"></div>
+            <div class="rectangle-2"></div>
+            <div class="text-wrapper-2">Search</div>
+            <img class="search" src="~/images/present pupils png/Search.png" />
+            <div class="text-wrapper-3">Classes</div>
+            <img class="line" src="~/images/line-1.svg" />
+            <div class="rectangle-3"></div>
+            <div class="rectangle-4"></div>
+            <div class="rectangle-5"></div>
+            <div class="course-year-section">Course<br />Year - Section<br />Time</div>
+            <div class="course-year-section-2">Course<br />Year - Section<br />Time</div>
+            <div class="course-year-section-3">Course<br />Year - Section<br />Time</div>
+            <div class="text-wrapper-4">Professor Name</div>
+            <div class="text-wrapper-5">Professor Name</div>
+            <div class="text-wrapper-6">Professor Name</div>
+        </div>
+        <div class="right-side">
+            @* LOG OUT:*@
+            <a class="rectangle-6" asp-controller="Account" asp-action="Login"></a>
+            <a class="text-wrapper-7" asp-controller="Account" asp-action="Login">Log out</a>
+
+            <div class="group">
+                <div class="rectangle-7"></div>
+                @* JOIN CLASS: *@
+                <div class="ellipse" id="joinBtn"></div>
+                <div class="text-wrapper-8" id="joinText">Join class</div>
+                @* UNENROLL: *@
+                <div class="text-wrapper-9" id="unenrollText">Unenroll class</div>
+                <img class="plus" src="~/images/present pupils png/Plus.png" />
+                <div class="ellipse-2" id="unenrollBtn"></div>
+                <img class="delete" src="~/images/present pupils png/Delete.png" />
+            </div>
+
+            @* ACCOUNT SETTINGS:  *@
+            <a class="text-wrapper-10" asp-controller="Student" asp-action="AccountSettings">Account Settings</a>
+            <div class="text-wrapper-11">[Name]</div>
+            <div class="ellipse-3"></div>
+        </div>
+    </div>
+
+    @* MODAL (popup) Join class *@
+    <div id="joinModal" class="join-class" style="display: none;">
+        <div class="bg"></div>
+        <div class="info">
+            <div class="text-wrapper">Enter class code</div>
+            <input type="text" id="classCode" class="rectangle-2" placeholder="Class code" />
+            <div class="modal-actions">
+                <button type="button" id="submitJoin" class="rectangle">
+                    <span class="text-wrapper-2">Join</span>
+                </button>
+                <button type="button" id="cancelJoin" class="div">
+                    <span class="text-wrapper-3">Cancel</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    
+  
+
+       
+
+
+    <script src="~/js/student-page.js" asp-append-version="true"></script>
+</body>
+</html>

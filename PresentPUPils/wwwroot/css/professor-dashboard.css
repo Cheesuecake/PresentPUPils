@@ -1,0 +1,503 @@
+﻿
+:root {
+    --ink: #171717;
+    --muted: #666258;
+    --burgundy: #7d281f;
+    --gold: #d8b54d;
+    --cream: #f5e7b6;
+    --sidebar: #cbb8b8;
+    --white: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--ink);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1.5px) 0 0 / 9px 9px, linear-gradient(90deg, #813429, #62352f);
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button,
+.class-card {
+    transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+}
+
+    button:hover,
+    .class-card:hover {
+        filter: brightness(1.04);
+        transform: translateY(-1px);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    .class-card:focus-visible,
+    a:focus-visible {
+        outline: 3px solid rgba(128, 21, 27, 0.45);
+        outline-offset: 3px;
+    }
+
+/* =========================================
+   MAIN DASHBOARD LAYOUT
+   ========================================= */
+
+.dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 77%) minmax(250px, 23%);
+    min-height: 100vh;
+}
+
+.workspace {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+/* =========================================
+   WELCOME HEADER
+   ========================================= */
+
+.welcome-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 25px 5.2%;
+}
+
+    .welcome-header h1 {
+        margin: 0;
+        color: #f8f3e8;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(42px, 4vw, 56px);
+        font-weight: 700;
+        line-height: 1.2;
+        text-shadow: 2px 2px 1px #111;
+    }
+
+/* APP LOGO */
+
+.app-logo {
+    position: relative;
+    display: grid;
+    width: 68px;
+    height: 76px;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 2px solid #111;
+    border-radius: 50%;
+    background: #a5003a;
+    box-shadow: 0 1px 1px #111;
+}
+
+.folder {
+    font-size: 38px;
+    filter: drop-shadow(1px 1px 0 #111);
+}
+
+.check {
+    position: absolute;
+    right: 5px;
+    bottom: 4px;
+    color: #84d03d;
+    font-size: 30px;
+    font-weight: 900;
+    -webkit-text-stroke: 1px #111;
+}
+
+/* =========================================
+   CLASSES PANEL
+   ========================================= */
+
+.classes-panel {
+    flex: 1;
+    margin: 20px 4.1% 14px;
+    padding: 20px 4.7% 32px;
+    border: 1px solid rgba(25, 25, 25, 0.8);
+    border-radius: 14px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1.5px) 0 0 / 5px 5px, linear-gradient(180deg, #f8e7ae 0%, #dcbc5c 52%, #b18418 100%);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+
+/* =========================================
+   SEARCH BAR
+   ========================================= */
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 58px;
+    padding: 0 20px;
+    border: 1px solid #4e4e4e;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.search-icon {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    border: 2px solid #686868;
+    border-radius: 50%;
+}
+
+    .search-icon::after {
+        position: absolute;
+        right: -7px;
+        bottom: -5px;
+        width: 9px;
+        height: 2px;
+        background: #686868;
+        content: "";
+        transform: rotate(48deg);
+    }
+
+.search-box input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #292929;
+    font-size: 23px;
+}
+
+    .search-box input::placeholder {
+        color: #555;
+        opacity: 1;
+    }
+
+    .search-box input::-webkit-search-cancel-button {
+        cursor: pointer;
+    }
+
+/* =========================================
+   SECTION HEADING
+   ========================================= */
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+    .section-heading h2 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .section-heading span {
+        height: 2px;
+        flex: 1;
+        background: rgba(25, 25, 25, 0.75);
+    }
+
+/* =========================================
+   CLASS CARDS - HORIZONTAL
+   ========================================= */
+
+.class-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 22px;
+}
+
+.class-card {
+    width: 100%;
+    min-width: 0;
+    min-height: 145px;
+    padding: 14px;
+    cursor: pointer;
+    border: 1px solid #292929;
+    border-radius: 13px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 1px, transparent 1.5px) 0 0 / 4px 4px, linear-gradient(180deg, #f2efdc, #c6c4b3 58%, #9c9c8a);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+    .class-card h3,
+    .class-card p {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .class-card small {
+        display: block;
+        margin-top: 5px;
+        color: #636057;
+        font-size: 13px;
+        font-style: italic;
+    }
+
+.empty-message {
+    margin: 40px 0;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* =========================================
+   SIDEBAR
+   ========================================= */
+
+.sidebar {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 100vh;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 30px 9%;
+    border-left: 2px solid rgba(40, 40, 40, 0.35);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 1px, transparent 1.5px) 0 0 / 5px 5px, linear-gradient(180deg, #e7e5df, #cebfc0 54%, #b99498);
+}
+
+/* =========================================
+   PROFILE
+   ========================================= */
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.avatar {
+    width: 56px;
+    height: 56px;
+    flex: 0 0 auto;
+    border: 1px solid #333;
+    border-radius: 50%;
+    background: #fbfbf8;
+}
+
+.profile strong {
+    display: block;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.profile a {
+    display: block;
+    margin-top: 5px;
+    color: #111;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+    .profile a:hover {
+        text-decoration: underline;
+    }
+
+/* =========================================
+   ADD CLASS / DELETE CLASS
+   ========================================= */
+
+.class-actions {
+    margin-top: 40px;
+    padding: 16px;
+    border: 1px solid #555;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 1px, transparent 1.5px) 0 0 / 5px 5px, linear-gradient(180deg, #f8eabe, #e6c158 55%, #dba711);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+    .class-actions button {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 0;
+        cursor: pointer;
+        border: 0;
+        background: none;
+        color: #4a4541;
+        font-size: 19px;
+        font-weight: 700;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+/* ACTION ICONS */
+
+.action-icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid #6f6f6b;
+    border-radius: 50%;
+    background: linear-gradient(#e2e2dd, #aaa9a4);
+    box-shadow: inset 0 1px 1px #fff, 0 1px 2px rgba(0, 0, 0, 0.3);
+    color: #676762;
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+/* DELETE ICON */
+
+.trash {
+    position: relative;
+}
+
+    .trash::before {
+        width: 16px;
+        height: 19px;
+        border-radius: 0 0 3px 3px;
+        background: #686864;
+        content: "";
+    }
+
+    .trash::after {
+        position: absolute;
+        top: 9px;
+        width: 21px;
+        height: 4px;
+        border-radius: 2px;
+        background: #686864;
+        content: "";
+    }
+
+/* =========================================
+   LOGOUT BUTTON
+   ========================================= */
+
+.logout {
+    align-self: center;
+    margin-top: auto;
+    padding: 12px 34px;
+    cursor: pointer;
+    border: 1px solid #4a0005;
+    border-radius: 22px;
+    background: linear-gradient(#c42d31, #8a0a10);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    color: var(--white);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* =========================================
+   SIDEBAR DECORATIONS - REMOVED
+   ========================================= */
+
+.decor,
+.decor-top,
+.decor-bottom {
+    display: none !important;
+}
+
+/* =========================================
+   HIDDEN ELEMENTS
+   ========================================= */
+
+[hidden] {
+    display: none !important;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+   ========================================= */
+
+@media (max-width: 1000px) {
+    .dashboard {
+        grid-template-columns: minmax(0, 1fr) 250px;
+    }
+
+    .classes-panel {
+        padding: 20px;
+    }
+
+    .class-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .welcome-header h1 {
+        font-size: clamp(36px, 4vw, 48px);
+    }
+}
+
+@media (max-width: 760px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-header {
+        padding: 20px 22px;
+    }
+
+        .welcome-header h1 {
+            font-size: 32px;
+        }
+
+    .app-logo {
+        width: 58px;
+        height: 64px;
+    }
+
+    .folder {
+        font-size: 32px;
+    }
+
+    .classes-panel {
+        margin: 8px 16px 18px;
+        padding: 15px;
+    }
+
+    .search-box input {
+        font-size: 19px;
+    }
+
+    .section-heading h2 {
+        font-size: 24px;
+    }
+
+    .class-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .class-card {
+        width: 100%;
+    }
+
+    .sidebar {
+        min-height: auto;
+        gap: 24px;
+        padding: 24px;
+    }
+
+    .class-actions {
+        width: min(100%, 320px);
+        margin: 0;
+    }
+
+        .class-actions button {
+            font-size: 18px;
+        }
+
+    .logout {
+        margin-top: 0;
+        font-size: 16px;
+    }
+}
