@@ -1,8 +1,310 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/figma.css" asp-append-version="true" />
+}
+
+<!-- VIEW 1: MAIN SITE -->
+<main class="homepage" id="siteView">
+
+    <!-- NAVIGATION -->
+    <nav class="navigation">
+        <a href="#home" class="active" data-page="0">Home</a>
+        <a href="#system" data-page="1">System</a>
+        <a href="#privacy" data-page="2">Privacy</a>
+        <a href="#contact" data-page="3">Contact</a>
+    </nav>
+
+    <!-- HOME PAGE -->
+    <section id="home" class="page home-page active">
+
+        <div class="hero-section">
+            <div class="hero-card">
+
+                <img src="~/images/logo.png.png"
+                     alt="Present PUPils Logo"
+                     class="logo">
+
+                <div class="hero-content">
+                    <h1>Present PUPils:</h1>
+                    <h2>Attendance Manager<br>System</h2>
+                </div>
+
+            </div>
+        </div>
+
+        <section class="account-section">
+
+            <a asp-controller="Account"
+               asp-action="Login"
+               class="login">
+                LOG IN
+            </a>
+
+            <div class="signup-container">
+                <p>No account yet?</p>
+
+                <a href="/Account/Signup" class="signup">
+                    SIGN UP
+                </a>
+            </div>
+
+        </section>
+
+        <button class="page-arrow right-arrow" aria-label="Next page">→</button>
+
+        <div class="slider-dots">
+            <button class="active" data-page="0" aria-label="Home"></button>
+            <button data-page="1" aria-label="System"></button>
+            <button data-page="2" aria-label="Privacy"></button>
+            <button data-page="3" aria-label="Contact"></button>
+        </div>
+
+    </section>
+
+    <!-- SYSTEM PAGE -->
+    <section id="system" class="page system-page">
+
+        <div class="system-card">
+
+            <div class="system-heading">
+
+                <img src="~/images/logo.png.png"
+                     alt="Present PUPils Logo">
+
+                <h1>
+                    Present PUPils: Attendance<br>
+                    Manager System
+                </h1>
+
+            </div>
+
+            <div class="system-information">
+
+                <div class="developers">
+                    <h2>Developers:</h2>
+                    <p>Bancod, Abbygail</p>
+                    <p>Cosino, Dylan Axle</p>
+                    <p>Facal, Angeline</p>
+                    <p>Inocencio, Kaisha</p>
+                </div>
+
+                <div class="description">
+                    <h2>System Description</h2>
+                    <p>Enter your system description here.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <button class="page-arrow left-arrow" aria-label="Previous page">←</button>
+        <button class="page-arrow right-arrow" aria-label="Next page">→</button>
+
+        <div class="slider-dots">
+            <button data-page="0" aria-label="Home"></button>
+            <button class="active" data-page="1" aria-label="System"></button>
+            <button data-page="2" aria-label="Privacy"></button>
+            <button data-page="3" aria-label="Contact"></button>
+        </div>
+
+    </section>
+
+    <!-- PRIVACY PAGE -->
+    <section id="privacy" class="page privacy-page">
+
+        <div class="privacy-card">
+            <h1>Privacy</h1>
+            <p>Enter your privacy information here.</p>
+        </div>
+
+        <button class="page-arrow left-arrow" aria-label="Previous page">←</button>
+        <button class="page-arrow right-arrow" aria-label="Next page">→</button>
+
+        <div class="slider-dots">
+            <button data-page="0" aria-label="Home"></button>
+            <button data-page="1" aria-label="System"></button>
+            <button class="active" data-page="2" aria-label="Privacy"></button>
+            <button data-page="3" aria-label="Contact"></button>
+        </div>
+
+    </section>
+
+    <!-- CONTACT PAGE -->
+    <section id="contact" class="page contact-page">
+
+        <div class="contact-card">
+
+            <!-- CONTACT FORM -->
+            <div class="contact-form">
+
+                <h1>Contact Us</h1>
+                <p>Send us a message</p>
+
+                <form id="contactForm">
+                    <input type="text" placeholder="Full Name" required>
+                    <input type="email" placeholder="Email" required>
+                    <textarea placeholder="Message" required></textarea>
+                    <button type="submit">Send</button>
+                </form>
+
+            </div>
+
+            <!-- CONTACT INFORMATION -->
+            <div class="contact-information">
+
+                <h1>Contact Information</h1>
+
+                <div class="person">
+                    <h2>Abbygail Bancod</h2>
+                    <p>☎ 0000000000</p>
+                    <p>✉ example@gmail.com</p>
+                </div>
+
+                <div class="person">
+                    <h2>Dylan Axle Cosino</h2>
+                    <p>☎ 0000000000</p>
+                    <p>✉ example@gmail.com</p>
+                </div>
+
+                <div class="person">
+                    <h2>Angeline Facal</h2>
+                    <p>☎ 0000000000</p>
+                    <p>✉ example@gmail.com</p>
+                </div>
+
+                <div class="person">
+                    <h2>Kaisha L. Inocencio</h2>
+                    <p>☎ 0000000000</p>
+                    <p>✉ example@gmail.com</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <button class="page-arrow left-arrow" aria-label="Previous page">←</button>
+        <button class="page-arrow right-arrow" aria-label="Next page">→</button>
+
+        <div class="slider-dots">
+            <button data-page="0" aria-label="Home"></button>
+            <button data-page="1" aria-label="System"></button>
+            <button data-page="2" aria-label="Privacy"></button>
+            <button class="active" data-page="3" aria-label="Contact"></button>
+        </div>
+
+    </section>
+
+</main>
+
+@section Scripts {
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const site = document.getElementById("siteView");
+
+            if (!(site instanceof HTMLElement)) {
+                return;
+            }
+
+            // GET PAGE ELEMENTS
+            const pages = site.querySelectorAll(".page");
+            const navLinks = site.querySelectorAll(".navigation a");
+            const dots = site.querySelectorAll(".slider-dots button");
+            const arrows = site.querySelectorAll(".page-arrow");
+
+            let currentPage = 0;
+
+            // SHOW SELECTED PAGE
+            function showPage(index) {
+
+                if (index < 0 || index >= pages.length) {
+                    return;
+                }
+
+                currentPage = index;
+
+                pages.forEach(function (page, pageIndex) {
+                    page.classList.toggle("active", pageIndex === index);
+                });
+
+                navLinks.forEach(function (link, linkIndex) {
+                    link.classList.toggle("active", linkIndex === index);
+                });
+
+                dots.forEach(function (dot) {
+
+                    const dotIndex = Number(dot.getAttribute("data-page"));
+
+                    dot.classList.toggle("active", dotIndex === index);
+                });
+
+                const selectedPage = pages[index];
+
+                if (selectedPage instanceof HTMLElement) {
+                    window.location.hash = selectedPage.id;
+                }
+            }
+
+            // NAVIGATION LINKS
+            navLinks.forEach(function (link, index) {
+
+                link.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    showPage(index);
+                });
+
+            });
+
+            // SLIDER DOTS
+            dots.forEach(function (dot) {
+
+                dot.addEventListener("click", function () {
+
+                    const pageIndex = Number(dot.getAttribute("data-page"));
+
+                    if (!Number.isNaN(pageIndex)) {
+                        showPage(pageIndex);
+                    }
+
+                });
+
+            });
+
+            // LEFT AND RIGHT ARROWS
+            arrows.forEach(function (arrow) {
+
+                arrow.addEventListener("click", function () {
+
+                    if (arrow.classList.contains("right-arrow")) {
+                        showPage((currentPage + 1) % pages.length);
+                    } else {
+                        showPage((currentPage - 1 + pages.length) % pages.length);
+                    }
+
+                });
+
+            });
+
+            // LOAD PAGE FROM URL HASH
+            const initialHash = window.location.hash;
+
+            if (initialHash) {
+
+                const matchingPage = Array.from(pages).findIndex(function (page) {
+                    return "#" + page.id === initialHash;
+                });
+
+                if (matchingPage !== -1) {
+                    showPage(matchingPage);
+                }
+
+            }
+
+        });
+    </script>
+
+}

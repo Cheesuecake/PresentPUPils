@@ -1,0 +1,114 @@
+﻿@{
+    ViewData["Title"] = "Confirm Webmail";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Confirm Webmail - PresentPUPils</title>
+
+    <link rel="stylesheet"
+          href="~/css/confirm-webmail.css"
+          asp-append-version="true" />
+</head>
+
+<body>
+
+    <main class="page">
+
+        <section class="verification-card">
+
+            <header class="brand">
+
+                <img src="@Url.Content("~/images/logo.png.png")"
+                     alt="PresentPUPils Logo"
+                     class="brand-logo" />
+
+                <div class="brand-copy">
+                    <p class="brand-name">Present PUPils:</p>
+                    <p class="brand-description">Attendance Manager System</p>
+                </div>
+
+            </header>
+
+            <div class="verification-content">
+
+                <div class="title-column">
+                    <h1>Confirm your<br />Webmail Address</h1>
+                </div>
+
+                <div class="form-column">
+
+                    <h2>HELLO, @ViewBag.Name!</h2>
+
+                    <p>
+                        Please enter the confirmation code sent to your PUP Webmail.
+                    </p>
+
+                    <form class="verification-form" id="verificationForm">
+
+                        <label for="verificationCode">
+                            Verification Code
+                        </label>
+
+                        <input type="text"
+                               id="verificationCode"
+                               name="verificationCode"
+                               placeholder="Enter verification code"
+                               autocomplete="one-time-code"
+                               required />
+
+                        <button type="submit">
+                            CONFIRM
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const verificationForm =
+                document.getElementById("verificationForm");
+
+            const verificationCode =
+                document.getElementById("verificationCode");
+
+            // Check that the required elements exist and have the correct types
+            if (
+                !(verificationForm instanceof HTMLFormElement) ||
+                !(verificationCode instanceof HTMLInputElement)
+            ) {
+                return;
+            }
+
+            verificationForm.addEventListener("submit", function (event) {
+
+                event.preventDefault();
+
+                if (verificationCode.value.trim() === "") {
+                    verificationCode.focus();
+                    return;
+                }
+
+                window.location.href = "/Account/ResetPassword";
+
+            });
+
+        });
+    </script>
+
+</body>
+</html>

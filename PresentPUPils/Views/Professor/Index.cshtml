@@ -1,0 +1,668 @@
+@model IEnumerable<PresentPUPils.Models.ClassSection>
+
+@{
+    ViewData["Title"] = "Professor Dashboard";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/professor-dashboard.css" asp-append-version="true" />
+
+    <style>
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0,0,0,.60);
+        }
+
+            .popup-overlay.show {
+                display: flex !important;
+            }
+
+        .popup-box {
+            width: min(100%, 520px);
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 32px 38px;
+            border: 2px solid #6b4815;
+            border-radius: 16px;
+            background: radial-gradient(circle, rgba(255,255,255,.18) 1px, transparent 1.5px) 0 0 / 5px 5px, linear-gradient(180deg, #f8e8c9, #eac77e 55%, #b88625);
+            box-shadow: 0 6px 20px rgba(0,0,0,.4);
+            text-align: center;
+        }
+
+            .popup-box h2 {
+                margin: 0 0 25px;
+                color: white;
+                font-family: Georgia, "Times New Roman", serif;
+                font-size: 32px;
+                font-weight: bold;
+                text-shadow: 1px 1px 2px #222;
+            }
+
+        .popup-field {
+            margin-bottom: 17px;
+            text-align: left;
+        }
+
+            .popup-field label {
+                display: block;
+                margin-bottom: 7px;
+                color: #171717;
+                font-size: 17px;
+                font-weight: bold;
+            }
+
+            .popup-field input,
+            .popup-field select {
+                width: 100%;
+                height: 44px;
+                padding: 7px 12px;
+                border: 1px solid #555;
+                border-radius: 10px;
+                background: white;
+                font-size: 16px;
+                box-sizing: border-box;
+            }
+
+        .year-section-fields,
+        .schedule-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .class-code-display {
+            margin: 22px 0;
+            text-align: left;
+        }
+
+            .class-code-display strong {
+                display: block;
+                margin-bottom: 8px;
+                font-size: 17px;
+            }
+
+            .class-code-display span {
+                display: block;
+                color: white;
+                font-family: Georgia, "Times New Roman", serif;
+                font-size: 34px;
+                font-weight: bold;
+                letter-spacing: 4px;
+                text-align: center;
+                text-shadow: 2px 2px 2px #222;
+            }
+
+        .popup-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 23px;
+        }
+
+        .popup-button {
+            min-width: 110px;
+            padding: 11px 22px;
+            cursor: pointer;
+            border: 1px solid #333;
+            border-radius: 12px;
+            color: white;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 17px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px #222;
+            box-shadow: 0 2px 4px rgba(0,0,0,.3);
+        }
+
+        .popup-add,
+        .popup-okay {
+            background: linear-gradient(#a9e77a, #397d27);
+        }
+
+        .popup-cancel {
+            background: linear-gradient(#ef5555, #a50000);
+        }
+
+        .success-icon {
+            margin-bottom: 12px;
+            color: #397d27;
+            font-size: 52px;
+            font-weight: bold;
+        }
+
+        .class-card {
+            cursor: pointer;
+        }
+
+            .class-card.selected {
+                outline: 3px solid #7d281f;
+                outline-offset: 3px;
+            }
+
+            .class-card small {
+                overflow-wrap: anywhere;
+            }
+
+        @@media (max-width: 520px) {
+            .popup-box {
+                padding: 24px 20px;
+            }
+
+                .popup-box h2 {
+                    font-size: 27px;
+                }
+
+            .popup-field label {
+                font-size: 15px;
+            }
+
+            .popup-field input,
+            .popup-field select {
+                font-size: 14px;
+            }
+
+            .schedule-fields {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+}
+
+<main class="dashboard">
+
+    <section class="workspace">
+
+        <header class="welcome-header">
+            <div class="app-logo" aria-hidden="true">
+                <span class="folder">📁</span>
+                <span class="check">✓</span>
+            </div>
+
+            <h1>Welcome, @ViewBag.ProfessorName!</h1>
+        </header>
+
+        <section class="classes-panel">
+
+            <label class="search-box" for="class-search">
+                <span class="search-icon" aria-hidden="true"></span>
+                <input id="class-search"
+                       type="search"
+                       placeholder="Search"
+                       autocomplete="off" />
+            </label>
+
+            <div class="section-heading">
+                <h2>Classes</h2>
+                <span></span>
+            </div>
+
+            <div class="class-grid" id="class-grid">
+
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <article class="class-card"
+                                 tabindex="0"
+                                 data-class-code="@item.ClassCode">
+                            <h3>@item.SubjectName</h3>
+                            <p>@item.YearLevel - @item.Section</p>
+                            <p>@item.Schedule</p>
+                            <small>@ViewBag.ProfessorName</small>
+                            <small>Class Code: @item.ClassCode</small>
+                        </article>
+                    }
+                }
+
+            </div>
+
+            @if (Model != null && Model.Any())
+            {
+                <p class="empty-message" id="empty-message" hidden>
+                    No classes found.
+                </p>
+            }
+            else
+            {
+                <p class="empty-message" id="empty-message">
+                    No classes found.
+                </p>
+            }
+
+        </section>
+
+    </section>
+
+    <aside class="sidebar">
+
+        <div class="profile">
+            <div class="avatar" aria-hidden="true"></div>
+
+            <div>
+                <strong>@ViewBag.AccountName</strong>
+                <a href="#">Account Settings</a>
+            </div>
+        </div>
+
+        <div class="class-actions">
+
+            <button type="button" id="add-class">
+                <span class="action-icon">+</span>
+                Add class
+            </button>
+
+            <button type="button" id="delete-class">
+                <span class="action-icon trash" aria-hidden="true"></span>
+                Delete class
+            </button>
+
+        </div>
+
+        <button type="button" class="logout">
+            Log out
+        </button>
+
+        <span class="decor decor-top" aria-hidden="true"></span>
+        <span class="decor decor-bottom" aria-hidden="true"></span>
+
+    </aside>
+
+</main>
+
+<!-- DELETE CLASS FORM -->
+<form asp-controller="Professor"
+      asp-action="DeleteClass"
+      method="post"
+      id="delete-class-form"
+      hidden>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="classCode" id="delete-class-code" />
+</form>
+
+<!-- ADD CLASS POPUP -->
+<div class="popup-overlay" id="add-class-popup">
+
+    <div class="popup-box">
+
+        <h2>Class Information</h2>
+
+        <form asp-controller="Professor"
+              asp-action="AddClass"
+              method="post"
+              id="add-class-form">
+
+            @Html.AntiForgeryToken()
+
+            <div class="popup-field">
+                <label for="subjectName">Subject Name</label>
+                <input type="text"
+                       id="subjectName"
+                       name="subjectName"
+                       maxlength="50"
+                       placeholder="Enter subject name"
+                       required />
+            </div>
+
+            <div class="popup-field">
+                <label for="course">Course</label>
+                <input type="text"
+                       id="course"
+                       name="course"
+                       maxlength="100"
+                       placeholder="Enter course"
+                       required />
+            </div>
+
+            <div class="popup-field">
+                <label>Year - Section</label>
+
+                <div class="year-section-fields">
+                    <select id="yearLevel" name="yearLevel" required>
+                        <option value="">Select Year</option>
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
+                        <option value="4th Year">4th Year</option>
+                    </select>
+
+                    <input type="text"
+                           id="section"
+                           name="section"
+                           maxlength="50"
+                           placeholder="Section"
+                           required />
+                </div>
+            </div>
+
+            <div class="popup-field">
+                <label>Schedule</label>
+
+                <div class="schedule-fields">
+                    <select id="scheduleDay" required>
+                        <option value="">Select Day</option>
+                        <option>Monday</option>
+                        <option>Tuesday</option>
+                        <option>Wednesday</option>
+                        <option>Thursday</option>
+                        <option>Friday</option>
+                        <option>Saturday</option>
+                        <option>Sunday</option>
+                    </select>
+
+                    <input type="time" id="startTime" required />
+                    <input type="time" id="endTime" required />
+                </div>
+
+                <input type="hidden"
+                       name="schedule"
+                       id="schedule"
+                       required />
+            </div>
+
+            <div class="popup-buttons">
+                <button type="submit" class="popup-button popup-add">
+                    Add class
+                </button>
+
+                <button type="button"
+                        class="popup-button popup-cancel"
+                        id="cancel-add">
+                    Cancel
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- SUCCESS POPUP -->
+<div class="popup-overlay" id="success-popup">
+
+    <div class="popup-box">
+
+        <div class="success-icon">✓</div>
+
+        <h2>Class added successfully!</h2>
+
+        <div class="class-code-display">
+            <strong>Your Class Code:</strong>
+            <span>@TempData["GeneratedClassCode"]</span>
+        </div>
+
+        <div class="popup-buttons">
+            <button type="button"
+                    class="popup-button popup-okay"
+                    id="success-okay">
+                Okay
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const addPopup = document.getElementById("add-class-popup");
+            const successPopup = document.getElementById("success-popup");
+            const addForm = document.getElementById("add-class-form");
+
+            const classGrid = document.getElementById("class-grid");
+            const emptyMessage = document.getElementById("empty-message");
+
+            let selectedClass = null;
+
+            // OPEN ADD CLASS POPUP
+            const addClassButton = document.getElementById("add-class");
+
+            if (
+                addClassButton instanceof HTMLButtonElement &&
+                addPopup instanceof HTMLElement &&
+                addForm instanceof HTMLFormElement
+            ) {
+                addClassButton.addEventListener("click", function () {
+                    addForm.reset();
+                    addPopup.classList.add("show");
+                });
+            }
+
+            // CLOSE ADD CLASS POPUP
+            const cancelButton = document.getElementById("cancel-add");
+
+            if (
+                cancelButton instanceof HTMLButtonElement &&
+                addPopup instanceof HTMLElement
+            ) {
+                cancelButton.addEventListener("click", function () {
+                    addPopup.classList.remove("show");
+                });
+            }
+
+            // PREPARE SCHEDULE BEFORE SUBMITTING
+            if (addForm instanceof HTMLFormElement) {
+
+                addForm.addEventListener("submit", function (event) {
+
+                    const dayField = document.getElementById("scheduleDay");
+                    const startField = document.getElementById("startTime");
+                    const endField = document.getElementById("endTime");
+                    const scheduleField = document.getElementById("schedule");
+
+                    if (
+                        !(dayField instanceof HTMLSelectElement) ||
+                        !(startField instanceof HTMLInputElement) ||
+                        !(endField instanceof HTMLInputElement) ||
+                        !(scheduleField instanceof HTMLInputElement)
+                    ) {
+                        event.preventDefault();
+                        return;
+                    }
+
+                    const day = dayField.value;
+                    const start = startField.value;
+                    const end = endField.value;
+
+                    if (!day || !start || !end) {
+                        event.preventDefault();
+                        alert("Please complete the schedule.");
+                        return;
+                    }
+
+                    if (end <= start) {
+                        event.preventDefault();
+                        alert("End time must be later than start time.");
+                        return;
+                    }
+
+                    function formatTime(timeValue) {
+                        const parts = timeValue.split(":");
+                        let hours = Number(parts[0]);
+                        const minutes = parts[1];
+                        const period = hours >= 12 ? "PM" : "AM";
+
+                        hours = hours % 12 || 12;
+
+                        return hours + ":" + minutes + " " + period;
+                    }
+
+                    scheduleField.value =
+                        day + " | " +
+                        formatTime(start) + " - " +
+                        formatTime(end);
+                });
+            }
+
+            // SUCCESS POPUP AFTER DATABASE SAVE
+            const classAdded = @((TempData["ClassSuccess"] != null).ToString().ToLower());
+
+            if (classAdded && successPopup instanceof HTMLElement) {
+                successPopup.classList.add("show");
+            }
+
+            const successOkay = document.getElementById("success-okay");
+
+            if (
+                successOkay instanceof HTMLButtonElement &&
+                successPopup instanceof HTMLElement
+            ) {
+                successOkay.addEventListener("click", function () {
+                    successPopup.classList.remove("show");
+                });
+            }
+
+            // SELECT A CLASS
+            if (classGrid instanceof HTMLElement) {
+
+                classGrid.addEventListener("click", function (event) {
+
+                    if (!(event.target instanceof Element)) {
+                        return;
+                    }
+
+                    const card = event.target.closest(".class-card");
+
+                    if (card instanceof HTMLElement) {
+
+                        if (selectedClass instanceof HTMLElement) {
+                            selectedClass.classList.remove("selected");
+                        }
+
+                        selectedClass = card;
+                        selectedClass.classList.add("selected");
+                    }
+                });
+
+                // KEYBOARD CLASS SELECTION
+                classGrid.addEventListener("keydown", function (event) {
+
+                    if (!(event.target instanceof Element)) {
+                        return;
+                    }
+
+                    const card = event.target.closest(".class-card");
+
+                    if (
+                        card instanceof HTMLElement &&
+                        (event.key === "Enter" || event.key === " ")
+                    ) {
+                        event.preventDefault();
+
+                        if (selectedClass instanceof HTMLElement) {
+                            selectedClass.classList.remove("selected");
+                        }
+
+                        selectedClass = card;
+                        selectedClass.classList.add("selected");
+                    }
+                });
+            }
+
+            // DELETE SELECTED CLASS
+            const deleteClassButton = document.getElementById("delete-class");
+            const deleteClassForm = document.getElementById("delete-class-form");
+            const deleteClassCode = document.getElementById("delete-class-code");
+
+            if (
+                deleteClassButton instanceof HTMLButtonElement &&
+                deleteClassForm instanceof HTMLFormElement &&
+                deleteClassCode instanceof HTMLInputElement
+            ) {
+                deleteClassButton.addEventListener("click", function () {
+
+                    if (!(selectedClass instanceof HTMLElement)) {
+                        alert("Please select a class first.");
+                        return;
+                    }
+
+                    const classCode =
+                        selectedClass.getAttribute("data-class-code");
+
+                    if (!classCode) {
+                        alert("Could not identify the selected class.");
+                        return;
+                    }
+
+                    const className =
+                        selectedClass.querySelector("h3")?.textContent ||
+                        "this class";
+
+                    const confirmed = confirm(
+                        "Are you sure you want to delete " + className + "?"
+                    );
+
+                    if (confirmed) {
+                        deleteClassCode.value = classCode;
+                        deleteClassForm.submit();
+                    }
+                });
+            }
+
+            // SHOW DELETE RESULT
+            const classDeleted = @((TempData["ClassDeleted"] != null).ToString().ToLower());
+            const deleteError = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["ClassDeleteError"]));
+
+            if (classDeleted) {
+                alert("Class deleted successfully.");
+            } else if (deleteError) {
+                alert(deleteError);
+            }
+
+            // SEARCH CLASSES
+            const searchInput = document.getElementById("class-search");
+
+            if (
+                searchInput instanceof HTMLInputElement &&
+                classGrid instanceof HTMLElement
+            ) {
+
+                searchInput.addEventListener("input", function () {
+
+                    const searchValue = searchInput.value.toLowerCase();
+                    const cards = classGrid.querySelectorAll(".class-card");
+
+                    cards.forEach(function (card) {
+
+                        if (card instanceof HTMLElement) {
+                            card.hidden = !(card.textContent || "")
+                                .toLowerCase()
+                                .includes(searchValue);
+                        }
+                    });
+
+                    updateEmptyMessage();
+                });
+            }
+
+            // UPDATE EMPTY MESSAGE
+            function updateEmptyMessage() {
+
+                if (
+                    !(classGrid instanceof HTMLElement) ||
+                    !(emptyMessage instanceof HTMLElement)
+                ) {
+                    return;
+                }
+
+                const visibleCards = Array.from(
+                    classGrid.querySelectorAll(".class-card")
+                ).filter(function (card) {
+                    return card instanceof HTMLElement && !card.hidden;
+                });
+
+                emptyMessage.hidden = visibleCards.length > 0;
+            }
+
+        });
+    </script>
+
+}
