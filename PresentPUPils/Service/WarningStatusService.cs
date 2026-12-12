@@ -13,15 +13,17 @@ namespace PresentPUPils.Services
     public class WarningStatusService : IWarningStatusService
     {
         private readonly ApplicationDbContext _context;
+        private readonly EmailSender _emailSender;
 
-        // Configurable syllabus thresholds: 3 Lates = 1 Absence; 2 Absences = 1st Warning; 3+ Absences = 2nd Warning
+        //syllabus thresholds: 3 Lates = 1 Absence; 2 Absences = 1st Warning; 3+ Absences = 2nd Warning
         private const int LatesPerAbsence = 3;
         private const int FirstWarningThreshold = 2;
         private const int SecondWarningThreshold = 3;
 
-        public WarningStatusService(ApplicationDbContext context)
+        public WarningStatusService(ApplicationDbContext context, EmailSender emailSender)
         {
             _context = context;
+            _emailSender = emailSender;
         }
 
         public AttendanceStatus Evaluate(string studentId, int classSectionId, IEnumerable<AttendanceRecord> records)
@@ -73,8 +75,9 @@ namespace PresentPUPils.Services
 
             var evaluated = Evaluate(studentId, classSectionId, records);
 
-            var existing = await _context.AttendanceStatuses
-                .FirstOrDefaultAsync(s => s.StudentId == studentId && s.ClassSectionId == classSectionId);
+            var existing = await _context.AttendanceStatuses.FirstOrDefaultAsync(s => s.StudentId == studentId && s.ClassSectionId == classSectionId);
+
+            WarningLevel previousLevel = existing?.Level ?? WarningLevel.Safe;
 
             if (existing == null)
             {
@@ -93,7 +96,38 @@ namespace PresentPUPils.Services
             }
 
             await _context.SaveChangesAsync();
+
+            if (existing.Level > previousLevel && existing.Level != WarningLevel.Safe)
+            {
+                await SendWarningNotificationAsync(existing);
+            }
+
             return existing;
+        }
+
+            private async Task SendWarningNotificationAsync(AttendanceStatus status)
+        {
+            var student = await _context.Users.FindAsync(status.StudentId);
+            var classSection = await _context.ClassSections.FindAsync(status.ClassSectionId);
+
+            if (student == null || string.IsNullOrWhiteSpace(student.Email) || classSection == null)
+            {
+                return;
+            }
+
+            string subject = $"[Present PUPils] Attendance Alert: {status.StatusLabel} in {classSection.SubjectName} ({classSection.Section})";
+            string body = $@"
+                <p>Hello {student.FirstName} {student.LastName},</p>
+                <p>Your attendance status for <strong>{classSection.SubjectName} ({classSection.Section})</strong> has been updated to: <strong>{status.StatusLabel}</strong>.</p>
+                <ul>
+                    <li><strong>Present:</strong> {status.PresentCount}</li>
+                    <li><strong>Late:</strong> {status.LateCount}</li>
+                    <li><strong>Absent:</strong> {status.AbsentCount}</li>
+                    <li><strong>Effective Absences:</strong> {status.EffectiveAbsences}</li>
+                </ul>
+                <p>Please coordinate with your professor or class secretary if you have any questions regarding your attendance records.</p>";
+
+            await _emailSender.SendEmailAsync(student.Email, subject, body);
         }
     }
 }

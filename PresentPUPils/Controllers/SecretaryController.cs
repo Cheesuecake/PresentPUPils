@@ -8,17 +8,13 @@ using PresentPUPils.Services;
 
 namespace PresentPUPils.Controllers
 {
-    [Authorize(Roles = "Secretary")]
     public class SecretaryController : Controller
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IWarningStatusService _warningStatusService;
 
-        public SecretaryController(
-            ApplicationDbContext context,
-            UserManager<ApplicationUser> userManager,
-            IWarningStatusService warningStatusService)
+        public SecretaryController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IWarningStatusService warningStatusService)
         {
             _context = context;
             _userManager = userManager;
@@ -33,18 +29,12 @@ namespace PresentPUPils.Controllers
                 return Challenge();
             }
 
-            var query = _context.ClassEnrollments
-                .Include(e => e.ClassSection)
-                .Where(e => e.StudentId == userId && e.ClassSection != null && !e.ClassSection.IsArchived);
+            var query = _context.ClassEnrollments.Include(e => e.ClassSection).Where(e => e.StudentId == userId && e.ClassSection != null && !e.ClassSection.IsArchived);
 
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var term = search.Trim();
-                query = query.Where(e =>
-                    e.ClassSection!.SubjectName.Contains(term) ||
-                    e.ClassSection.Section.Contains(term) ||
-                    e.ClassSection.ClassCode.Contains(term) ||
-                    (e.ClassSection.Course != null && e.ClassSection.Course.Contains(term)));
+                query = query.Where(e => e.ClassSection!.SubjectName.Contains(term) || e.ClassSection.Section.Contains(term) || e.ClassSection.ClassCode.Contains(term) || (e.ClassSection.Course != null && e.ClassSection.Course.Contains(term)));
             }
 
             return View(await query.ToListAsync());
@@ -155,6 +145,39 @@ namespace PresentPUPils.Controllers
             return View(sessions);
         }
 
+        public async Task<IActionResult> SessionDetails(int sessionId)
+        {
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var session = await _context.AttendanceSessions.Include(s => s.ClassSection).FirstOrDefaultAsync(s => s.Id == sessionId);
+
+            if (session == null || session.ClassSection == null)
+            {
+                return NotFound();
+            }
+
+            var secretaryEnrollment = await _context.ClassEnrollments.FirstOrDefaultAsync(e => e.ClassSectionId == session.ClassSectionId && e.StudentId == userId);
+
+            if (secretaryEnrollment == null || !secretaryEnrollment.IsSecretary)
+            {
+                return Forbid();
+            }
+
+            var enrollments = await _context.ClassEnrollments.Include(e => e.Student).Where(e => e.ClassSectionId == session.ClassSectionId).OrderBy(e => e.Student!.LastName).ToListAsync();
+
+            var existingRecords = await _context.AttendanceRecords.Where(r => r.AttendanceSessionId == sessionId).ToDictionaryAsync(r => r.StudentId);
+
+            ViewBag.Session = session;
+            ViewBag.ClassSection = session.ClassSection;
+            ViewBag.RecordsMap = existingRecords;
+
+            return View(enrollments);
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MarkAttendance(int sessionId, string studentId, string status)
@@ -208,6 +231,85 @@ namespace PresentPUPils.Controllers
             TempData["Success"] = $"Marked {normalizedStatus}. Student status: {updatedStatus.StatusLabel}.";
 
             return RedirectToAction(nameof(ManageSessions), new { classId = session.ClassSectionId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkBulkAttendance(int sessionId, Dictionary<string, string> studentStatuses)
+        {
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var session = await _context.AttendanceSessions.FirstOrDefaultAsync(s => s.Id == sessionId);
+
+            if (session == null)
+            {
+                return NotFound();
+            }
+
+            var secretaryEnrollment = await _context.ClassEnrollments.FirstOrDefaultAsync(e => e.ClassSectionId == session.ClassSectionId && e.StudentId == userId);
+
+            if (secretaryEnrollment == null || !secretaryEnrollment.IsSecretary)
+            {
+                return Forbid();
+            }
+
+            if (studentStatuses == null || studentStatuses.Count == 0)
+            {
+                TempData["Error"] = "No attendance entries were submitted.";
+                return RedirectToAction(nameof(SessionDetails), new { sessionId });
+            }
+
+            var enrolledStudentIds = await _context.ClassEnrollments.Where(e => e.ClassSectionId == session.ClassSectionId).Select(e => e.StudentId).ToHashSetAsync();
+
+            var existingRecords = await _context.AttendanceRecords.Where(r => r.AttendanceSessionId == sessionId).ToDictionaryAsync(r => r.StudentId);
+
+            var updatedStudentIds = new List<string>();
+
+            foreach (var entry in studentStatuses)
+            {
+                string studentId = entry.Key;
+                string normalizedStatus = entry.Value?.Trim() ?? string.Empty;
+
+                if (!enrolledStudentIds.Contains(studentId))
+                {
+                    continue;
+                }
+
+                if (normalizedStatus is not ("Present" or "Absent" or "Late"))
+                {
+                    continue;
+                }
+
+                if (existingRecords.TryGetValue(studentId, out var existingRecord))
+                {
+                    existingRecord.Status = normalizedStatus;
+                }
+                else
+                {
+                    _context.AttendanceRecords.Add(new AttendanceRecord
+                    {
+                        AttendanceSessionId = sessionId,
+                        StudentId = studentId,
+                        Status = normalizedStatus
+                    });
+                }
+
+                updatedStudentIds.Add(studentId);
+            }
+
+            await _context.SaveChangesAsync();
+
+            foreach (var studentId in updatedStudentIds)
+            {
+                await _warningStatusService.RecalculateAndSaveAsync(studentId, session.ClassSectionId);
+            }
+
+            TempData["Success"] = $"Saved attendance for {updatedStudentIds.Count} student(s).";
+            return RedirectToAction(nameof(SessionDetails), new { sessionId });
         }
     }
 }
