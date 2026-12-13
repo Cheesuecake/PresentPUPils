@@ -92,8 +92,22 @@
                 </div>
 
                 <div class="description">
-                    <h2>System Description</h2>
-                    <p>Enter your system description here.</p>
+                    <h1>System Description</h1>
+
+                    <p>
+                        Present PUPils: Attendance Manager System is a
+                        web-based application designed to help professors
+                        and students in Polytechnic University of the
+                        Philippines - Sta. Mesa, Manila Campus manage and
+                        monitor class attendance.
+                    </p>
+
+                    <p>
+                        This system serves as a replacement for manual
+                        attendance sheets through a digital platform.
+                        It is designed for three types of users:
+                        professors, secretaries, and students.
+                    </p>
                 </div>
 
             </div>
@@ -159,26 +173,26 @@
 
                 <div class="person">
                     <h2>Abbygail Bancod</h2>
-                    <p>☎ 0000000000</p>
-                    <p>✉ example@gmail.com</p>
+                    <p>☎ 09953315796</p>
+                    <p>✉ abbygailbancod08@gmail.com</p>
                 </div>
 
                 <div class="person">
                     <h2>Dylan Axle Cosino</h2>
-                    <p>☎ 0000000000</p>
-                    <p>✉ example@gmail.com</p>
+                    <p>☎ 09686397548</p>
+                    <p>✉ cosinodylanaxle@gmail.com</p>
                 </div>
 
                 <div class="person">
                     <h2>Angeline Facal</h2>
-                    <p>☎ 0000000000</p>
-                    <p>✉ example@gmail.com</p>
+                    <p>☎ 09382437648</p>
+                    <p>✉ angelinefacal00@gmail.com</p>
                 </div>
 
                 <div class="person">
                     <h2>Kaisha L. Inocencio</h2>
-                    <p>☎ 0000000000</p>
-                    <p>✉ example@gmail.com</p>
+                    <p>☎ 09959531074</p>
+                    <p>✉ kaishainocencio@gmail.com</p>
                 </div>
 
             </div>
@@ -219,7 +233,8 @@
             let currentPage = 0;
 
             // SHOW SELECTED PAGE
-            function showPage(index) {
+            /** @@param {number} index */
+            function showPage(index = 0) {
 
                 if (index < 0 || index >= pages.length) {
                     return;

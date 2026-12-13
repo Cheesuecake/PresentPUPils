@@ -1,0 +1,709 @@
+﻿@model PresentPUPils.ViewModels.ProfessorAttendanceFolderViewModel
+
+@{
+    ViewData["Title"] = "Attendance Folder";
+    var today = DateTime.Today;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/AttendanceFolder.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://unpkg.com/@@phosphor-icons/web@2.1.1/src/fill/style.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@@phosphor-icons/web@2.1.1/src/regular/style.css" />
+}
+
+<div class="attendance-page">
+    <div class="attendance-shell">
+
+        <!-- SIDEBAR -->
+        <aside class="attendance-sidebar">
+            <section id="sidebar" class="sidebar-content">
+
+                <div>
+                    <header class="class-details">
+                        <h1>
+                            <span id="display-course">@Model.Class.Course</span><br />
+                            <span id="display-year-section">@Model.Class.YearLevel / @Model.Class.Section</span><br />
+                            <span id="display-schedule">@Model.Class.Schedule</span>
+                        </h1>
+
+                        <p>
+                            @Model.ProfessorName<br />
+                            <span id="secretary-name">@Model.SecretaryName</span>
+                        </p>
+                    </header>
+
+                    <div class="class-code-section">
+                        <h2>Class Code:</h2>
+                        <p id="classCode">@Model.Class.ClassCode</p>
+                    </div>
+
+                    <!-- CLASS ACTIONS -->
+                    <nav class="class-actions" aria-label="Class actions">
+                        <ul>
+                            <li>
+                                <button type="button"
+                                        class="action-button"
+                                        id="open-secretary-modal">
+                                    <span class="action-icon">
+                                        <i class="ph-fill ph-check-circle"></i>
+                                    </span>
+                                    <span>Assign secretary</span>
+                                </button>
+                            </li>
+
+                            <li>
+                                <button type="button"
+                                        class="action-button"
+                                        id="open-remove-modal">
+                                    <span class="action-icon">
+                                        <i class="ph-fill ph-users-three"></i>
+                                    </span>
+                                    <span>Remove student</span>
+                                </button>
+                            </li>
+
+                            <li>
+                                <button type="button"
+                                        class="action-button"
+                                        id="open-edit-class-modal">
+                                    <span class="action-icon">
+                                        <i class="ph-fill ph-pencil-simple"></i>
+                                    </span>
+                                    <span>Edit class<br />information</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <a asp-controller="Professor"
+                   asp-action="Index"
+                   class="home-button">
+                    Home page
+                </a>
+
+            </section>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="attendance-content">
+
+            <!-- SEARCH BAR -->
+            <section id="topbar" class="attendance-topbar">
+                <label for="studentSearch" class="visually-hidden">
+                    Search students
+                </label>
+
+                <div class="search-wrapper">
+                    <i class="ph ph-magnifying-glass search-icon" aria-hidden="true"></i>
+
+                    <input type="search"
+                           id="studentSearch"
+                           class="attendance-search"
+                           placeholder="Search" />
+                </div>
+            </section>
+
+            <!-- CONTENT PANELS -->
+            <div class="attendance-panels">
+
+                <!-- CLASS LIST -->
+                <section id="class-list" class="attendance-panel">
+
+                    <div class="panel-heading">
+                        <h2>Class List (@Model.Students.Count)</h2>
+                        <div class="heading-line"></div>
+                    </div>
+
+                    <div id="studentList" class="student-list">
+
+                        @if (Model.Students.Any())
+                        {
+                            foreach (var student in Model.Students)
+                            {
+                                <div class="student-item">
+                                    @student.LastName, @student.FirstName
+
+                                    @if (!string.IsNullOrWhiteSpace(student.MiddleName))
+                                    {
+                                        <span> @student.MiddleName</span>
+                                    }
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="empty-state">No students enrolled yet.</p>
+                        }
+
+                    </div>
+
+                    <p id="noStudentResults" class="empty-state" hidden>
+                        No matching students found.
+                    </p>
+
+                </section>
+
+                <!-- ATTENDANCE FOLDER -->
+                <section id="attendance-grid" class="attendance-panel">
+
+                    <div class="panel-heading">
+                        <h2>Attendance</h2>
+                        <div class="heading-line"></div>
+                    </div>
+
+                    <div class="attendance-folder-grid">
+
+                        <a asp-controller="Professor"
+                           asp-action="AttendanceRecord"
+                           asp-route-date="@today.ToString("yyyy-MM-dd")"
+                           class="attendance-folder-link"
+                           aria-label="Open attendance record for @today.ToString("MM-dd-yyyy")">
+
+                            <i class="ph-fill ph-folder folder-icon"></i>
+
+                            <p>@today.ToString("MM-dd-yyyy")</p>
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+        </main>
+
+    </div>
+</div>
+
+<!-- ===================================== -->
+<!-- ASSIGN SECRETARY POPUP -->
+<!-- ===================================== -->
+
+<div class="secretary-modal-overlay" id="secretary-modal">
+
+    <section class="secretary-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="secretary-modal-title">
+
+        <h2 id="secretary-modal-title">Search for student</h2>
+
+        <div class="secretary-search-wrapper">
+            <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+
+            <input type="search"
+                   id="secretary-search"
+                   placeholder="Search"
+                   autocomplete="off" />
+        </div>
+
+        <div class="secretary-student-list" id="secretary-student-list">
+
+            @if (Model.Students.Any())
+            {
+                foreach (var student in Model.Students)
+                {
+                    var fullName = $"{student.LastName}, {student.FirstName}";
+
+                    if (!string.IsNullOrWhiteSpace(student.MiddleName))
+                    {
+                        fullName += $" {student.MiddleName}";
+                    }
+
+                    <label class="secretary-student">
+                        <input type="radio"
+                               name="selectedSecretary"
+                               value="@fullName" />
+
+                        <span>@fullName</span>
+                    </label>
+                }
+            }
+            else
+            {
+                <p class="secretary-no-results">
+                    No students available.
+                </p>
+            }
+
+            <p class="secretary-no-results"
+               id="secretary-no-results"
+               hidden>
+                No students found.
+            </p>
+
+        </div>
+
+        <button type="button" id="assign-secretary-button">
+            Assign
+        </button>
+
+    </section>
+</div>
+
+
+<!-- ===================================== -->
+<!-- REMOVE STUDENT POPUP -->
+<!-- ===================================== -->
+
+<div class="secretary-modal-overlay" id="remove-student-modal">
+
+    <section class="secretary-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="remove-modal-title">
+
+        <h2 id="remove-modal-title">Search for student</h2>
+
+        <div class="secretary-search-wrapper">
+            <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+
+            <input type="search"
+                   id="remove-student-search"
+                   placeholder="Search"
+                   autocomplete="off" />
+        </div>
+
+        <div class="secretary-student-list" id="remove-student-list">
+
+            @if (Model.Students.Any())
+            {
+                foreach (var student in Model.Students)
+                {
+                    var fullName = $"{student.LastName}, {student.FirstName}";
+
+                    if (!string.IsNullOrWhiteSpace(student.MiddleName))
+                    {
+                        fullName += $" {student.MiddleName}";
+                    }
+
+                    <label class="secretary-student">
+                        <input type="radio"
+                               name="studentToRemove"
+                               value="@fullName" />
+
+                        <span>@fullName</span>
+                    </label>
+                }
+            }
+            else
+            {
+                <p class="secretary-no-results">
+                    No students available.
+                </p>
+            }
+
+            <p class="secretary-no-results"
+               id="remove-no-results"
+               hidden>
+                No students found.
+            </p>
+
+        </div>
+
+        <button type="button" id="confirm-remove-student">
+            Remove
+        </button>
+
+    </section>
+</div>
+
+<!-- EDIT CLASS INFORMATION POPUP -->
+<div class="secretary-modal-overlay" id="edit-class-modal">
+
+    <section class="edit-class-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="edit-class-title">
+
+        <h2 id="edit-class-title">Class Information</h2>
+
+        <div class="edit-class-fields">
+
+            <label for="edit-course">Course</label>
+            <input type="text"
+                   id="edit-course"
+                   value="@Model.Class.Course" />
+
+            <label for="edit-year-section">Year - Section</label>
+            <input type="text"
+                   id="edit-year-section"
+                   value="@Model.Class.YearLevel / @Model.Class.Section" />
+
+            <label for="edit-schedule">Schedule</label>
+            <input type="text"
+                   id="edit-schedule"
+                   value="@Model.Class.Schedule" />
+
+            <label>Class Code</label>
+            <p id="edit-class-code">@Model.Class.ClassCode</p>
+
+        </div>
+
+        <button type="button" id="save-class-information">
+            Edit class
+        </button>
+
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // =====================================
+            // REMOVE STUDENT POPUP
+            // =====================================
+
+            const removeModal = document.getElementById("remove-student-modal");
+            const openRemoveButton = document.getElementById("open-remove-modal");
+            const removeSearch = document.getElementById("remove-student-search");
+            const removeList = document.getElementById("remove-student-list");
+            const confirmRemoveButton = document.getElementById("confirm-remove-student");
+            const removeNoResults = document.getElementById("remove-no-results");
+
+            const classStudentList = document.getElementById("studentList");
+            const classListHeading = document.querySelector("#class-list .panel-heading h2");
+
+            if (
+                removeModal &&
+                openRemoveButton &&
+                removeSearch &&
+                removeList &&
+                confirmRemoveButton &&
+                classStudentList
+            ) {
+
+                // OPEN REMOVE POPUP
+                openRemoveButton.addEventListener("click", function () {
+                    removeModal.classList.add("active");
+                    removeSearch.value = "";
+
+                    removeList.querySelectorAll(".secretary-student").forEach(function (student) {
+                        student.hidden = false;
+                    });
+
+                    removeList.querySelectorAll('input[name="studentToRemove"]').forEach(function (radio) {
+                        radio.checked = false;
+                    });
+
+                    if (removeNoResults) {
+                        removeNoResults.hidden = true;
+                    }
+                });
+
+                // SEARCH STUDENTS
+                removeSearch.addEventListener("input", function () {
+                    const searchValue = removeSearch.value.toLowerCase();
+                    const students = removeList.querySelectorAll(".secretary-student");
+
+                    let visibleCount = 0;
+
+                    students.forEach(function (student) {
+                        const name = (student.textContent || "").toLowerCase();
+                        const matches = name.includes(searchValue);
+
+                        student.hidden = !matches;
+
+                        if (matches) {
+                            visibleCount++;
+                        }
+                    });
+
+                    if (removeNoResults) {
+                        removeNoResults.hidden = visibleCount > 0;
+                    }
+                });
+
+                // REMOVE SELECTED STUDENT
+                confirmRemoveButton.addEventListener("click", function () {
+
+                    const selected = removeList.querySelector(
+                        'input[name="studentToRemove"]:checked'
+                    );
+
+                    if (!(selected instanceof HTMLInputElement)) {
+                        alert("Please select a student first.");
+                        return;
+                    }
+
+                    const selectedName = selected.value;
+
+                    const classStudents = classStudentList.querySelectorAll(".student-item");
+
+                    let studentFound = false;
+
+                    classStudents.forEach(function (student) {
+                        const studentName = (student.textContent || "")
+                            .replace(/\s+/g, " ")
+                            .trim();
+
+                        if (!studentFound && studentName === selectedName) {
+                            student.remove();
+                            studentFound = true;
+                        }
+                    });
+
+                    if (!studentFound) {
+                        alert("Student could not be found in the class list.");
+                        return;
+                    }
+
+                    // REMOVE FROM POPUP
+                    const selectedLabel = selected.closest(".secretary-student");
+
+                    if (selectedLabel) {
+                        selectedLabel.remove();
+                    }
+
+                    // UPDATE CLASS COUNT
+                    const remainingCount =
+                        classStudentList.querySelectorAll(".student-item").length;
+
+                    if (classListHeading) {
+                        classListHeading.textContent = `Class List (${remainingCount})`;
+                    }
+
+                    // SHOW EMPTY STATE
+                    if (remainingCount === 0) {
+                        classStudentList.innerHTML =
+                            '<p class="empty-state">No students enrolled yet.</p>';
+                    }
+
+                    // CLOSE POPUP
+                    removeModal.classList.remove("active");
+                });
+
+                // CLOSE WHEN CLICKING OUTSIDE
+                removeModal.addEventListener("click", function (event) {
+                    if (event.target === removeModal) {
+                        removeModal.classList.remove("active");
+                    }
+                });
+
+                // CLOSE USING ESCAPE
+                document.addEventListener("keydown", function (event) {
+                    if (event.key === "Escape") {
+                        removeModal.classList.remove("active");
+                    }
+                });
+            }
+
+            // =====================================
+            // EDIT CLASS INFORMATION
+            // =====================================
+
+            const editClassModal = document.getElementById("edit-class-modal");
+            const openEditClassButton = document.getElementById("open-edit-class-modal");
+
+            const editCourse = document.getElementById("edit-course");
+            const editYearSection = document.getElementById("edit-year-section");
+            const editSchedule = document.getElementById("edit-schedule");
+
+            const saveClassButton = document.getElementById("save-class-information");
+
+            const displayCourse = document.getElementById("display-course");
+            const displayYearSection = document.getElementById("display-year-section");
+            const displaySchedule = document.getElementById("display-schedule");
+
+            if (
+                editClassModal &&
+                openEditClassButton &&
+                editCourse &&
+                editYearSection &&
+                editSchedule &&
+                saveClassButton
+            ) {
+
+                // OPEN POPUP
+                openEditClassButton.addEventListener("click", function () {
+                    editClassModal.classList.add("active");
+                });
+
+                // SAVE CHANGES USING LOCAL STORAGE
+                saveClassButton.addEventListener("click", function () {
+
+                    const course = editCourse.value.trim();
+                    const yearSection = editYearSection.value.trim();
+                    const schedule = editSchedule.value.trim();
+
+                    if (!course || !yearSection || !schedule) {
+                        alert("Please complete all class information fields.");
+                        return;
+                    }
+
+                    // Update the displayed information
+                    if (displayCourse) displayCourse.textContent = course;
+                    if (displayYearSection) displayYearSection.textContent = yearSection;
+                    if (displaySchedule) displaySchedule.textContent = schedule;
+
+                    // Store the edited information
+                    localStorage.setItem("classCourse", course);
+                    localStorage.setItem("classYearSection", yearSection);
+                    localStorage.setItem("classSchedule", schedule);
+
+                    editClassModal.classList.remove("active");
+                });
+
+                // CLOSE WHEN CLICKING OUTSIDE
+                editClassModal.addEventListener("click", function (event) {
+                    if (event.target === editClassModal) {
+                        editClassModal.classList.remove("active");
+                    }
+                });
+
+                // CLOSE USING ESCAPE
+                document.addEventListener("keydown", function (event) {
+                    if (
+                        event.key === "Escape" &&
+                        editClassModal.classList.contains("active")
+                    ) {
+                        editClassModal.classList.remove("active");
+                    }
+                });
+            }
+
+            // =====================================
+            // SEARCH STUDENTS IN CLASS LIST
+            // =====================================
+
+            const searchInput = document.getElementById("studentSearch");
+            const studentList = document.getElementById("studentList");
+            const noResults = document.getElementById("noStudentResults");
+
+            if (
+                searchInput instanceof HTMLInputElement &&
+                studentList instanceof HTMLElement &&
+                noResults instanceof HTMLElement
+            ) {
+                searchInput.addEventListener("input", function () {
+
+                    const searchValue = searchInput.value.toLowerCase();
+                    const students = studentList.querySelectorAll(".student-item");
+
+                    let visibleCount = 0;
+
+                    students.forEach(function (student) {
+
+                        if (student instanceof HTMLElement) {
+                            const studentName =
+                                (student.textContent || "").toLowerCase();
+
+                            const matches = studentName.includes(searchValue);
+
+                            student.hidden = !matches;
+
+                            if (matches) {
+                                visibleCount++;
+                            }
+                        }
+                    });
+
+                    noResults.hidden = visibleCount > 0;
+                });
+            }
+
+
+            // =====================================
+            // ASSIGN SECRETARY POPUP
+            // =====================================
+
+            const modal = document.getElementById("secretary-modal");
+            const openModalButton = document.getElementById("open-secretary-modal");
+            const secretarySearch = document.getElementById("secretary-search");
+            const secretaryList = document.getElementById("secretary-student-list");
+            const assignButton = document.getElementById("assign-secretary-button");
+            const secretaryNameDisplay = document.getElementById("secretary-name");
+            const secretaryNoResults = document.getElementById("secretary-no-results");
+
+            if (
+                modal instanceof HTMLElement &&
+                openModalButton instanceof HTMLButtonElement &&
+                secretarySearch instanceof HTMLInputElement &&
+                secretaryList instanceof HTMLElement &&
+                assignButton instanceof HTMLButtonElement
+            ) {
+
+                // OPEN MODAL
+                openModalButton.addEventListener("click", function () {
+                    modal.classList.add("active");
+                    secretarySearch.value = "";
+
+                    secretaryList.querySelectorAll(".secretary-student").forEach(function (student) {
+                        student.hidden = false;
+                    });
+
+                    secretaryList.querySelectorAll('input[name="selectedSecretary"]').forEach(function (radio) {
+                        radio.checked = false;
+                    });
+
+                    if (secretaryNoResults) {
+                        secretaryNoResults.hidden = true;
+                    }
+                });
+
+                // SEARCH STUDENTS
+                secretarySearch.addEventListener("input", function () {
+
+                    const searchValue = secretarySearch.value.toLowerCase();
+                    const students = secretaryList.querySelectorAll(".secretary-student");
+
+                    let visibleCount = 0;
+
+                    students.forEach(function (student) {
+
+                        if (student instanceof HTMLElement) {
+                            const name = (student.textContent || "").toLowerCase();
+                            const matches = name.includes(searchValue);
+
+                            student.hidden = !matches;
+
+                            if (matches) {
+                                visibleCount++;
+                            }
+                        }
+                    });
+
+                    if (secretaryNoResults) {
+                        secretaryNoResults.hidden = visibleCount > 0;
+                    }
+                });
+
+                // ASSIGN SELECTED STUDENT
+                assignButton.addEventListener("click", function () {
+
+                    const selectedStudent = secretaryList.querySelector(
+                        'input[name="selectedSecretary"]:checked'
+                    );
+
+                    if (!(selectedStudent instanceof HTMLInputElement)) {
+                        alert("Please select a student first.");
+                        return;
+                    }
+
+                    if (secretaryNameDisplay) {
+                        secretaryNameDisplay.textContent = selectedStudent.value;
+                    }
+
+                    modal.classList.remove("active");
+                });
+
+                // CLOSE WHEN CLICKING OUTSIDE
+                modal.addEventListener("click", function (event) {
+                    if (event.target === modal) {
+                        modal.classList.remove("active");
+                    }
+                });
+
+                // CLOSE USING ESCAPE
+                document.addEventListener("keydown", function (event) {
+                    if (event.key === "Escape" && modal.classList.contains("active")) {
+                        modal.classList.remove("active");
+                    }
+                });
+            }
+
+        });
+    </script>
+}

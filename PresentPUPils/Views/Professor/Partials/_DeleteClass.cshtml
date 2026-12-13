@@ -1,0 +1,142 @@
+﻿@model IEnumerable<PresentPUPils.Models.ClassSection>
+
+@{
+    bool showDeleteSuccess = TempData["ClassDeleted"] is bool deleted && deleted;
+}
+
+<div class="delete-class-overlay @(showDeleteSuccess ? "show" : "")"
+     id="delete-class-modal"
+     aria-hidden="@(!showDeleteSuccess ? "true" : "false")">
+
+    <!-- SEARCH SCREEN -->
+    <div class="delete-class-panel delete-class-screen"
+         id="delete-class-search-screen"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="delete-class-title"
+         hidden>
+
+        <h2 id="delete-class-title">Delete Class</h2>
+
+        <div class="delete-class-search">
+            <span aria-hidden="true">⌕</span>
+            <input type="search"
+                   id="delete-class-search"
+                   placeholder="Search class..."
+                   autocomplete="off" />
+        </div>
+
+        <div class="delete-class-results" id="delete-class-results">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    <button type="button"
+                            class="delete-class-item"
+                            data-code="@item.ClassCode"
+                            data-name="@item.SubjectName">
+
+                        <strong>@item.SubjectName</strong>
+                        <span>@item.YearLevel - @item.Section</span>
+                        <span>@item.Schedule</span>
+                        <small>Class Code: @item.ClassCode</small>
+                    </button>
+                }
+            }
+            else
+            {
+                <p class="delete-class-empty">No classes available.</p>
+            }
+        </div>
+
+        <p class="delete-class-empty"
+           id="delete-class-no-results"
+           hidden>
+            No matching classes found.
+        </p>
+
+        <form asp-controller="Professor"
+              asp-action="DeleteClass"
+              method="post"
+              id="delete-class-form">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="classCode"
+                   id="delete-class-code" />
+
+            <div class="delete-class-actions">
+                <button type="button"
+                        class="delete-class-remove"
+                        id="delete-class-remove"
+                        disabled>
+                    Remove
+                </button>
+
+                <button type="button"
+                        class="delete-class-cancel"
+                        id="delete-class-cancel">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- CONFIRMATION SCREEN -->
+    <div class="delete-class-confirm-screen delete-class-screen"
+         id="delete-class-confirm-screen"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="delete-class-confirm-title"
+         hidden>
+
+        <button type="button"
+                class="delete-class-back"
+                id="delete-class-back"
+                aria-label="Go back">
+            &#8592;
+        </button>
+
+        <h2 id="delete-class-confirm-title">
+            Do you really want to delete this class?
+        </h2>
+
+        <p id="delete-class-selected-name"></p>
+
+        <div class="delete-class-confirm-actions">
+            <button type="button"
+                    class="delete-class-yes"
+                    id="delete-class-yes">
+                Yes
+            </button>
+
+            <button type="button"
+                    class="delete-class-no"
+                    id="delete-class-no">
+                No
+            </button>
+        </div>
+    </div>
+
+    <!-- SUCCESS SCREEN -->
+    @if (showDeleteSuccess)
+    {
+        <div class="delete-class-success-screen delete-class-screen"
+             id="delete-class-success-screen"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="delete-class-success-title">
+
+            <h2 id="delete-class-success-title">
+                Class deleted successfully.
+            </h2>
+
+            <button type="button"
+                    class="delete-class-okay"
+                    id="delete-class-okay">
+                Okay
+            </button>
+        </div>
+    }
+</div>

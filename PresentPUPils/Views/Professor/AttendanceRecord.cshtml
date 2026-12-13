@@ -1,0 +1,233 @@
+﻿@{
+    ViewData["Title"] = "Attendance Record";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/AttendanceRecord.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://unpkg.com/@@phosphor-icons/web@2.1.1/src/regular/style.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@@phosphor-icons/web@2.1.1/src/fill/style.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@@phosphor-icons/web@2.1.1/src/bold/style.css" />
+}
+
+<div class="record-page">
+    <div class="record-shell">
+
+        <!-- LEFT PANEL -->
+        <section class="record-sidebar">
+            <div class="record-class-details">
+                <h2>
+                    Course<br />
+                    Year/Section<br />
+                    Time
+                </h2>
+
+                <div class="record-names">
+                    <p>Professor Name</p>
+                    <p>Secretary Name</p>
+                </div>
+
+                <p class="record-date">12-13-2026</p>
+
+                <button type="button" class="export-button" onclick="window.print()">
+                    <span class="printer-icon">
+                        <i class="ph-bold ph-printer" aria-hidden="true"></i>
+                    </span>
+                    Export PDF file
+                </button>
+            </div>
+
+            <a href="#" class="class-page-button"
+               onclick="history.back(); return false;">
+                Class page
+            </a>
+        </section>
+
+        <!-- RIGHT PANEL -->
+        <div class="record-main">
+
+            <!-- SEARCH BAR -->
+            <section class="record-topbar">
+                <label for="attendance-search" class="visually-hidden">
+                    Search students
+                </label>
+
+                <div class="record-search-wrapper">
+                    <i class="ph ph-magnifying-glass search-icon"
+                       aria-hidden="true"></i>
+
+                    <input type="search"
+                           id="attendance-search"
+                           placeholder="Search"
+                           class="record-search" />
+                </div>
+            </section>
+
+            <!-- ATTENDANCE TABLE -->
+            <section class="record-table-panel">
+                <div class="table-scroll">
+                    <table class="attendance-record-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Class List</th>
+                                <th scope="col">Attendance</th>
+                                <th scope="col">Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="attendance-table-body">
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Absent</td>
+                                <td><span class="status-badge status-warning">1st Warning</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Late</td>
+                                <td><span class="status-badge status-warning">2nd Warning</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Late</td>
+                                <td><span class="status-badge status-warning">1st Warning</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Absent</td>
+                                <td><span class="status-badge status-warning">2nd Warning</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Absent</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-warning">1st Warning</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-warning">1st Warning</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                            <tr>
+                                <td>Kaisha Laron Inocencio</td>
+                                <td>Present</td>
+                                <td><span class="status-badge status-safe">Safe</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p id="no-record-results" class="record-empty-state" hidden>
+                    No matching records found.
+                </p>
+            </section>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById("attendance-search");
+            const tableBody = document.getElementById("attendance-table-body");
+            const noResults = document.getElementById("no-record-results");
+
+            if (
+                searchInput instanceof HTMLInputElement &&
+                tableBody instanceof HTMLElement &&
+                noResults instanceof HTMLElement
+            ) {
+                searchInput.addEventListener("input", function () {
+                    const searchValue = searchInput.value.toLowerCase();
+                    const rows = tableBody.querySelectorAll("tr");
+                    let visibleCount = 0;
+
+                    rows.forEach(function (row) {
+                        const rowText = (row.textContent || "").toLowerCase();
+                        const matches = rowText.includes(searchValue);
+
+                        row.hidden = !matches;
+
+                        if (matches) {
+                            visibleCount++;
+                        }
+                    });
+
+                    noResults.hidden = visibleCount > 0;
+                });
+            }
+        });
+    </script>
+}
