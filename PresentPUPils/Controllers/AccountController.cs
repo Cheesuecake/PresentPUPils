@@ -57,17 +57,10 @@ namespace PresentPUPils.Controllers
                         return RedirectToAction("Index", "Professor");
                     }
 
-                    if (await _userManager.IsInRoleAsync(user, "Student"))
+                    if (await _userManager.IsInRoleAsync(user, "Student") ||
+                        await _userManager.IsInRoleAsync(user, "Secretary"))
                     {
-                        // Temporary destination until Student Dashboard is created.
-                        return RedirectToAction("Index", "Home");
-                    }
-
-                    if (await _userManager.IsInRoleAsync(user, "Secretary"))
-                    {
-                        // Temporary destination until Secretary Dashboard is created.
-                        // Change this to the Secretary's page/controller when it exists.
-                        return RedirectToAction("Index", "Home");
+                        return RedirectToAction("Index", "Student");
                     }
 
                     if (await _userManager.IsInRoleAsync(user, "Admin"))

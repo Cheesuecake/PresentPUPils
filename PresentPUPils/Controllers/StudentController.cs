@@ -27,14 +27,17 @@ namespace PresentPUPils.Controllers
 
         public async Task<IActionResult> Index(string? search)
         {
-            var userId = _userManager.GetUserId(User);
-            if (string.IsNullOrEmpty(userId))
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
             {
                 return Challenge();
             }
 
+            var userId = user.Id;
+
             var query = _context.ClassEnrollments
                 .Include(e => e.ClassSection)
+                    .ThenInclude(c => c!.Professor)
                 .Where(e => e.StudentId == userId && e.ClassSection != null && !e.ClassSection.IsArchived);
 
             if (!string.IsNullOrWhiteSpace(search))
@@ -54,7 +57,9 @@ namespace PresentPUPils.Controllers
                 .ToDictionaryAsync(s => s.ClassSectionId);
 
             ViewBag.StatusMap = statusMap;
-            return View(enrollments);
+            ViewBag.FirstName = user.FirstName;
+            ViewBag.FullName = user.FullName;
+            return View("StudentPage", enrollments);
         }
 
         [HttpPost]
@@ -176,7 +181,7 @@ namespace PresentPUPils.Controllers
 
         public IActionResult StudentPage()
         {
-            return View();
+            return RedirectToAction(nameof(Index));
         }
 
         public IActionResult AccountSettings()
