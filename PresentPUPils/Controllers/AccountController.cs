@@ -63,6 +63,13 @@ namespace PresentPUPils.Controllers
                         return RedirectToAction("Index", "Home");
                     }
 
+                    if (await _userManager.IsInRoleAsync(user, "Secretary"))
+                    {
+                        // Temporary destination until Secretary Dashboard is created.
+                        // Change this to the Secretary's page/controller when it exists.
+                        return RedirectToAction("Index", "Home");
+                    }
+
                     if (await _userManager.IsInRoleAsync(user, "Admin"))
                     {
                         return RedirectToAction("Index", "Home");
@@ -141,7 +148,8 @@ namespace PresentPUPils.Controllers
             string selectedRole = role.Trim().ToLower();
 
             if (selectedRole != "student" &&
-                selectedRole != "professor")
+                selectedRole != "professor" &&
+                selectedRole != "secretary")
             {
                 ModelState.AddModelError("", "Invalid account role.");
                 return View();
@@ -169,9 +177,12 @@ namespace PresentPUPils.Controllers
                 return View();
             }
 
-            string roleName = selectedRole == "professor"
-                ? "Professor"
-                : "Student";
+            string roleName = selectedRole switch
+            {
+                "professor" => "Professor",
+                "secretary" => "Secretary",
+                _ => "Student"
+            };
 
             var user = new ApplicationUser
             {
@@ -316,6 +327,7 @@ namespace PresentPUPils.Controllers
         }
 
         // LOGOUT
+        [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
@@ -330,7 +342,7 @@ namespace PresentPUPils.Controllers
         public IActionResult AccessDenied()
         {
             return Content("Access denied.");
-        }      
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
