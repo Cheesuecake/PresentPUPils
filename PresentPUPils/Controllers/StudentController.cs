@@ -28,5 +28,10 @@ namespace PresentPUPils.Controllers
         {
             return View();
         }
+
+        public IActionResult SecretaryAttendance()
+        {
+            return View();
+        }
     }
 }
