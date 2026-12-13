@@ -292,7 +292,57 @@ namespace PresentPUPils.Migrations
 
                     b.HasIndex("StudentId");
 
-                    b.ToTable("AttendanceRecords");
+                    b.ToTable("AttendanceRecords", (string)null);
+                });
+
+            modelBuilder.Entity("PresentPUPils.Models.AttendanceSessions", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClassSectionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SessionDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassSectionId", "SessionDate")
+                        .IsUnique();
+
+                    b.ToTable("AttendanceSessions", (string)null);
+                });
+
+            modelBuilder.Entity("PresentPUPils.Models.ClassEnrollment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClassSectionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EnrolledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ClassSectionId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("ClassEnrollments", (string)null);
                 });
 
             modelBuilder.Entity("PresentPUPils.Models.AttendanceSessions", b =>
@@ -573,6 +623,36 @@ namespace PresentPUPils.Migrations
                     b.Navigation("Student");
                 });
 
+            modelBuilder.Entity("PresentPUPils.Models.AttendanceSessions", b =>
+                {
+                    b.HasOne("PresentPUPils.Models.ClassSection", "ClassSection")
+                        .WithMany("AttendanceSessions")
+                        .HasForeignKey("ClassSectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ClassSection");
+                });
+
+            modelBuilder.Entity("PresentPUPils.Models.ClassEnrollment", b =>
+                {
+                    b.HasOne("PresentPUPils.Models.ClassSection", "ClassSection")
+                        .WithMany("Enrollments")
+                        .HasForeignKey("ClassSectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PresentPUPils.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ClassSection");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("PresentPUPils.Models.ClassSection", b =>
                 {
                     b.HasOne("PresentPUPils.Models.ApplicationUser", "Professor")
@@ -585,6 +665,10 @@ namespace PresentPUPils.Migrations
             modelBuilder.Entity("PresentPUPils.Models.AttendanceSessions", b =>
                 {
                     b.Navigation("AttendanceRecords");
+
+                    b.Navigation("AttendanceSessions");
+
+                    b.Navigation("Enrollments");
                 });
 
             modelBuilder.Entity("PresentPUPils.Models.ClassSection", b =>

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +15,10 @@ namespace PresentPUPils.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IWarningStatusService _warningStatusService;
 
-        public ProfessorController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, WarningStatusService warningStatusService)
+        public ProfessorController(
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager,
+            IWarningStatusService warningStatusService)
         {
             _context = context;
             _userManager = userManager;
@@ -24,19 +27,26 @@ namespace PresentPUPils.Controllers
 
         public async Task<IActionResult> Index(string? search)
         {
-            var userId = _userManager.GetUserId(User);
-            if (string.IsNullOrEmpty(userId))
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
             {
                 return Challenge();
             }
 
+            ViewBag.ProfessorName = user.FullName;
+            ViewBag.AccountName = user.FullName;
+
             var query = _context.ClassSections
-                .Where(c => c.ProfessorId == userId && !c.IsArchived);
+                .Where(c => c.ProfessorId == user.Id && !c.IsArchived);
 
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var term = search.Trim();
-                query = query.Where(c =>c.SubjectName.Contains(term) || c.Section.Contains(term) || (c.Course != null && c.Course.Contains(term)));
+                query = query.Where(c =>
+                    c.SubjectName.Contains(term) ||
+                    c.Section.Contains(term) ||
+                    (c.Course != null && c.Course.Contains(term)));
             }
 
             return View(await query.ToListAsync());
@@ -99,49 +109,59 @@ namespace PresentPUPils.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AddClass(string subjectName, string? course, string? yearLevel, string section, string? schedule)
+        public async Task<IActionResult> AddClass(
+            string subjectName,
+            string? course,
+            string? yearLevel,
+            string section,
+            string schedule)
         {
-            var userId = _userManager.GetUserId(User);
-            if (string.IsNullOrEmpty(userId))
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
             {
-                return Challenge();
+                return RedirectToAction("Login", "Account");
             }
 
-            var classSection = new ClassSection
+            if (string.IsNullOrWhiteSpace(subjectName) ||
+                string.IsNullOrWhiteSpace(section) ||
+                string.IsNullOrWhiteSpace(schedule))
+            {
+                TempData["ClassError"] = "Please complete all required fields.";
+                return RedirectToAction("Index");
+            }
+
+            string classCode;
+
+            do
+            {
+                classCode = Guid.NewGuid()
+                    .ToString("N")
+                    .Substring(0, 8)
+                    .ToUpperInvariant();
+            }
+            while (await _context.ClassSections
+                .AnyAsync(c => c.ClassCode == classCode));
+
+            var newClass = new ClassSection
             {
                 SubjectName = subjectName.Trim(),
                 Course = course?.Trim(),
                 YearLevel = yearLevel?.Trim(),
                 Section = section.Trim(),
-                Schedule = schedule?.Trim(),
-                ClassCode = await GenerateUniqueClassCodeAsync(),
-                ProfessorId = userId
+Schedule = schedule.Trim(),
+                ClassCode = classCode,
+                ProfessorId = user.Id,
+                IsArchived = false
             };
 
-            _context.ClassSections.Add(classSection);
+            _context.ClassSections.Add(newClass);
             await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
-        }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteClass(int id)
-        {
-            var userId = _userManager.GetUserId(User);
-            if (string.IsNullOrEmpty(userId))
-            {
-                return Challenge();
-            }
+            TempData["ClassSuccess"] = true;
+            TempData["GeneratedClassCode"] = classCode;
 
-            var classSection = await _context.ClassSections.FirstOrDefaultAsync(c => c.Id == id && c.ProfessorId == userId);
-
-            if (classSection != null)
-            {
-                _context.ClassSections.Remove(classSection);
-                await _context.SaveChangesAsync();
-            }
-
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index");
         }
 
         [HttpPost]
@@ -293,6 +313,44 @@ namespace PresentPUPils.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteClass(string classCode)
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            if (string.IsNullOrWhiteSpace(classCode))
+            {
+                TempData["ClassDeleteError"] = "Please select a class to delete.";
+                return RedirectToAction("Index");
+            }
+
+            // Only the professor who owns the class can archive it.
+            var classToDelete = await _context.ClassSections
+                .FirstOrDefaultAsync(c =>
+                    c.ClassCode == classCode &&
+                    c.ProfessorId == user.Id &&
+                    !c.IsArchived);
+
+            if (classToDelete == null)
+            {
+                TempData["ClassDeleteError"] = "The selected class could not be found.";
+                return RedirectToAction("Index");
+            }
+
+            // Soft delete: hide it from the dashboard without permanently removing records.
+            classToDelete.IsArchived = true;
+            await _context.SaveChangesAsync();
+
+            TempData["ClassDeleted"] = true;
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> AssignSecretary(int classId, string studentId)
         {
             var userId = _userManager.GetUserId(User);
@@ -370,18 +428,6 @@ namespace PresentPUPils.Controllers
 
             return RedirectToAction(nameof(ClassDetails), new { id = classId });
         }
-
-        private async Task<string> GenerateUniqueClassCodeAsync()
-        {
-            const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz1234567890";
-            var random = Random.Shared;
-
-            while (true)
-            {
-                var code = new string(Enumerable.Range(0, 6).Select(_ => chars[random.Next(chars.Length)]).ToArray());
-                if (!await _context.ClassSections.AnyAsync(c => c.ClassCode == code))
-                    return code;
-            }
-        }
     }
 }
+

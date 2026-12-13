@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -170,6 +170,33 @@ namespace PresentPUPils.Controllers
             ViewBag.IsClassSecretary = enrollment.IsSecretary;
 
             return View(records);
+        }
+
+        // ---- Page actions from master (UI pages) ----
+
+        public IActionResult StudentPage()
+        {
+            return View();
+        }
+
+        public IActionResult AccountSettings()
+        {
+            return View();
+        }
+
+        public IActionResult StudentClasses()
+        {
+            return View();
+        }
+
+        public IActionResult StudentClassList()
+        {
+            return View();
+        }
+
+        public IActionResult SecretaryClasses()
+        {
+            return View();
         }
     }
 }

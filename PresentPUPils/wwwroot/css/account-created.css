@@ -1,0 +1,233 @@
+﻿
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;500;600;700;800&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background-color: #71352f;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+    background-size: 6px 6px;
+    font-family: 'Roboto Slab', Georgia, serif;
+}
+
+.page {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+.success-card {
+    position: relative;
+    width: min(850px, 100%);
+    min-height: 510px;
+    padding: 35px 55px;
+    overflow: hidden;
+    background: radial-gradient(rgba(255, 255, 255, 0.18) 0.7px, transparent 0.7px), linear-gradient(180deg, #eee5bd 0%, #dfd08b 48%, #c9a91c 100%);
+    background-size: 4px 4px, 100% 100%;
+    border: 1.5px solid #342419;
+    border-radius: 12px;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* BRAND HEADER */
+
+.brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    margin-bottom: 35px;
+}
+
+.brand-logo {
+    width: 65px;
+    height: 65px;
+    flex: 0 0 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+    .brand-logo img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        max-width: 65px;
+        max-height: 65px;
+        object-fit: contain;
+    }
+
+.brand-copy {
+    text-align: left;
+}
+
+    .brand-copy p {
+        color: #2c1b12;
+        font-size: 15px;
+        font-weight: 500;
+        margin-bottom: 5px;
+    }
+
+    .brand-copy h1 {
+        color: #24160f;
+        font-size: 23px;
+        line-height: 1.25;
+        font-weight: 800;
+    }
+
+/* SUCCESS CONTENT */
+
+.success-content {
+    width: 100%;
+    max-width: 650px;
+    min-height: 300px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 20px;
+}
+
+.success-heading {
+    text-align: center;
+}
+
+    .success-heading h2 {
+        color: #fff9e8;
+        font-size: clamp(32px, 5vw, 46px);
+        line-height: 1.2;
+        font-weight: 800;
+        text-shadow: 2px 3px 3px rgba(47, 28, 18, 0.8);
+        margin-bottom: 12px;
+    }
+
+    .success-heading p {
+        color: #fff9e8;
+        font-size: 18px;
+        line-height: 1.5;
+        font-weight: 600;
+        text-shadow: 1px 2px 3px rgba(47, 28, 18, 0.8);
+    }
+
+.success-content h3 {
+    color: #382219;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-top: 5px;
+}
+
+.welcome {
+    max-width: 430px;
+    color: #382219;
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* LOGIN BUTTON */
+
+.login-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: min(260px, 100%);
+    min-height: 43px;
+    margin-top: 8px;
+    padding: 10px 24px;
+    background: linear-gradient(180deg, #bd3737 0%, #8d2027 100%);
+    border: 1px solid #63201c;
+    border-radius: 20px;
+    color: #fff;
+    font-family: 'Roboto Slab', Georgia, serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.25);
+    transition: 0.2s ease;
+}
+
+    .login-button:hover {
+        filter: brightness(1.1);
+        transform: translateY(-2px);
+    }
+
+    .login-button:active {
+        transform: translateY(0);
+    }
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .success-card {
+        min-height: 480px;
+        padding: 30px 22px;
+    }
+
+    .brand {
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .brand-logo {
+        width: 52px;
+        height: 52px;
+        flex-basis: 52px;
+    }
+
+        .brand-logo img {
+            max-width: 52px;
+            max-height: 52px;
+        }
+
+    .brand-copy p {
+        font-size: 12px;
+    }
+
+    .brand-copy h1 {
+        font-size: 17px;
+    }
+
+    .success-content {
+        min-height: 300px;
+        gap: 16px;
+    }
+
+    .success-heading h2 {
+        font-size: 34px;
+    }
+
+    .success-heading p {
+        font-size: 15px;
+    }
+
+    .success-content h3 {
+        font-size: 19px;
+    }
+
+    .welcome {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 380px) {
+    .brand-copy h1 {
+        font-size: 15px;
+    }
+
+    .success-heading h2 {
+        font-size: 29px;
+    }
+}
