@@ -154,17 +154,31 @@
 
                     <div class="attendance-folder-grid">
 
-                        <a asp-controller="Professor"
-                           asp-action="AttendanceRecord"
-                           asp-route-date="@today.ToString("yyyy-MM-dd")"
-                           class="attendance-folder-link"
-                           aria-label="Open attendance record for @today.ToString("MM-dd-yyyy")">
+                        @foreach (var session in Model.AttendanceSessions)
+                        {
+                            <a asp-controller="Professor"
+                               asp-action="AttendanceRecord"
+                               asp-route-sessionId="@session.Id"
+                               class="attendance-folder-link"
+                               style="display:flex;flex-direction:column;align-items:flex-start;text-decoration:none"
+                               aria-label="Open attendance record for @session.SessionDate.ToString("MM-dd-yyyy")">
 
-                            <i class="ph-fill ph-folder folder-icon"></i>
+                                <i class="ph-fill ph-folder folder-icon"></i>
+                                <p>@session.SessionDate.ToString("MM-dd-yyyy")</p>
+                            </a>
+                        }
 
-                            <p>@today.ToString("MM-dd-yyyy")</p>
-
-                        </a>
+                        @if (!Model.AttendanceSessions.Any(s => s.SessionDate.Date == today))
+                        {
+                            <form asp-controller="Professor" asp-action="AddAttendanceFolder" method="post">
+                                <input type="hidden" name="classId" value="@Model.Class.Id" />
+                                <input type="hidden" name="sessionDate" value="@today.ToString("yyyy-MM-dd")" />
+                                <button type="submit" style="border:none;background:none;padding:0;cursor:pointer;text-align:left">
+                                    <i class="ph-fill ph-folder-plus folder-icon"></i>
+                                    <p style="font-weight:700">Add today's folder</p>
+                                </button>
+                            </form>
+                        }
 
                     </div>
 
@@ -213,8 +227,9 @@
 
                     <label class="secretary-student">
                         <input type="radio"
-                               name="selectedSecretary"
-                               value="@fullName" />
+                               name="studentId"
+                                   form="assign-form"
+                                   value="@student.Id" />
 
                         <span>@fullName</span>
                     </label>
@@ -235,7 +250,7 @@
 
         </div>
 
-        <button type="button" id="assign-secretary-button">
+        <button type="submit" form="assign-form" id="assign-secretary-button">
             Assign
         </button>
 
@@ -280,8 +295,9 @@
 
                     <label class="secretary-student">
                         <input type="radio"
-                               name="studentToRemove"
-                               value="@fullName" />
+                               name="studentId"
+                                   form="remove-form"
+                                   value="@student.Id" />
 
                         <span>@fullName</span>
                     </label>
@@ -302,7 +318,7 @@
 
         </div>
 
-        <button type="button" id="confirm-remove-student">
+        <button type="submit" form="remove-form" id="confirm-remove-student">
             Remove
         </button>
 
@@ -324,16 +340,19 @@
             <label for="edit-course">Course</label>
             <input type="text"
                    id="edit-course"
+                   name="course" form="edit-form" maxlength="100" required
                    value="@Model.Class.Course" />
 
             <label for="edit-year-section">Year - Section</label>
             <input type="text"
                    id="edit-year-section"
+                   name="yearSection" form="edit-form" required
                    value="@Model.Class.YearLevel / @Model.Class.Section" />
 
             <label for="edit-schedule">Schedule</label>
             <input type="text"
                    id="edit-schedule"
+                   name="schedule" form="edit-form" maxlength="150" required
                    value="@Model.Class.Schedule" />
 
             <label>Class Code</label>
@@ -341,12 +360,30 @@
 
         </div>
 
-        <button type="button" id="save-class-information">
+        <button type="submit" form="edit-form" id="save-class-information">
             Edit class
         </button>
 
     </section>
 </div>
+
+<!-- FORMS THAT SAVE THE POPUPS -->
+<form asp-controller="Professor" asp-action="AssignSecretary" method="post" id="assign-form">
+    <input type="hidden" name="classId" value="@Model.Class.Id" />
+</form>
+<form asp-controller="Professor" asp-action="RemoveStudent" method="post" id="remove-form">
+    <input type="hidden" name="classId" value="@Model.Class.Id" />
+</form>
+<form asp-controller="Professor" asp-action="EditClass" method="post" id="edit-form">
+    <input type="hidden" name="classId" value="@Model.Class.Id" />
+</form>
+
+@if (TempData["Success"] != null || TempData["Error"] != null)
+{
+    <div style="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:900;padding:12px 24px;border-radius:12px;color:white;background:@(TempData.Peek("Error") != null ? "#a50000" : "#397d27")">
+        @(TempData["Error"] ?? TempData["Success"])
+    </div>
+}
 
 @section Scripts {
     <script>
@@ -384,7 +421,7 @@
                         student.hidden = false;
                     });
 
-                    removeList.querySelectorAll('input[name="studentToRemove"]').forEach(function (radio) {
+                    removeList.querySelectorAll('input[name="studentId"]').forEach(function (radio) {
                         radio.checked = false;
                     });
 
@@ -416,63 +453,16 @@
                     }
                 });
 
-                // REMOVE SELECTED STUDENT
-                confirmRemoveButton.addEventListener("click", function () {
+                // CONFIRM BEFORE REMOVING
+                confirmRemoveButton.addEventListener("click", function (event) {
+                    const selected = removeList.querySelector('input[name="studentId"]:checked');
 
-                    const selected = removeList.querySelector(
-                        'input[name="studentToRemove"]:checked'
-                    );
-
-                    if (!(selected instanceof HTMLInputElement)) {
+                    if (!selected) {
+                        event.preventDefault();
                         alert("Please select a student first.");
-                        return;
+                    } else if (!confirm("Remove this student from the class?")) {
+                        event.preventDefault();
                     }
-
-                    const selectedName = selected.value;
-
-                    const classStudents = classStudentList.querySelectorAll(".student-item");
-
-                    let studentFound = false;
-
-                    classStudents.forEach(function (student) {
-                        const studentName = (student.textContent || "")
-                            .replace(/\s+/g, " ")
-                            .trim();
-
-                        if (!studentFound && studentName === selectedName) {
-                            student.remove();
-                            studentFound = true;
-                        }
-                    });
-
-                    if (!studentFound) {
-                        alert("Student could not be found in the class list.");
-                        return;
-                    }
-
-                    // REMOVE FROM POPUP
-                    const selectedLabel = selected.closest(".secretary-student");
-
-                    if (selectedLabel) {
-                        selectedLabel.remove();
-                    }
-
-                    // UPDATE CLASS COUNT
-                    const remainingCount =
-                        classStudentList.querySelectorAll(".student-item").length;
-
-                    if (classListHeading) {
-                        classListHeading.textContent = `Class List (${remainingCount})`;
-                    }
-
-                    // SHOW EMPTY STATE
-                    if (remainingCount === 0) {
-                        classStudentList.innerHTML =
-                            '<p class="empty-state">No students enrolled yet.</p>';
-                    }
-
-                    // CLOSE POPUP
-                    removeModal.classList.remove("active");
                 });
 
                 // CLOSE WHEN CLICKING OUTSIDE
@@ -519,31 +509,6 @@
                 // OPEN POPUP
                 openEditClassButton.addEventListener("click", function () {
                     editClassModal.classList.add("active");
-                });
-
-                // SAVE CHANGES USING LOCAL STORAGE
-                saveClassButton.addEventListener("click", function () {
-
-                    const course = editCourse.value.trim();
-                    const yearSection = editYearSection.value.trim();
-                    const schedule = editSchedule.value.trim();
-
-                    if (!course || !yearSection || !schedule) {
-                        alert("Please complete all class information fields.");
-                        return;
-                    }
-
-                    // Update the displayed information
-                    if (displayCourse) displayCourse.textContent = course;
-                    if (displayYearSection) displayYearSection.textContent = yearSection;
-                    if (displaySchedule) displaySchedule.textContent = schedule;
-
-                    // Store the edited information
-                    localStorage.setItem("classCourse", course);
-                    localStorage.setItem("classYearSection", yearSection);
-                    localStorage.setItem("classSchedule", schedule);
-
-                    editClassModal.classList.remove("active");
                 });
 
                 // CLOSE WHEN CLICKING OUTSIDE
@@ -634,7 +599,7 @@
                         student.hidden = false;
                     });
 
-                    secretaryList.querySelectorAll('input[name="selectedSecretary"]').forEach(function (radio) {
+                    secretaryList.querySelectorAll('input[name="studentId"]').forEach(function (radio) {
                         radio.checked = false;
                     });
 
@@ -670,23 +635,12 @@
                     }
                 });
 
-                // ASSIGN SELECTED STUDENT
-                assignButton.addEventListener("click", function () {
-
-                    const selectedStudent = secretaryList.querySelector(
-                        'input[name="selectedSecretary"]:checked'
-                    );
-
-                    if (!(selectedStudent instanceof HTMLInputElement)) {
+                // REQUIRE A SELECTION
+                assignButton.addEventListener("click", function (event) {
+                    if (!secretaryList.querySelector('input[name="studentId"]:checked')) {
+                        event.preventDefault();
                         alert("Please select a student first.");
-                        return;
                     }
-
-                    if (secretaryNameDisplay) {
-                        secretaryNameDisplay.textContent = selectedStudent.value;
-                    }
-
-                    modal.classList.remove("active");
                 });
 
                 // CLOSE WHEN CLICKING OUTSIDE

@@ -175,9 +175,9 @@ Schedule = schedule.Trim(),
                 return Challenge();
             }
 
-            var ownsClass = await _context.ClassSections.AnyAsync(c => c.Id == classId && c.ProfessorId == userId);
+            var ownedClass = await _context.ClassSections.FirstOrDefaultAsync(c => c.Id == classId && c.ProfessorId == userId);
 
-            if (!ownsClass)
+            if (ownedClass == null)
             {
                 return Forbid();
             }
@@ -194,7 +194,7 @@ Schedule = schedule.Trim(),
                 await _context.SaveChangesAsync();
             }
 
-            return RedirectToAction(nameof(ClassDetails), new { id = classId });
+            return RedirectToAction(nameof(AttendanceFolder), new { classCode = ownedClass.ClassCode });
         }
 
         [HttpPost]
@@ -255,7 +255,7 @@ Schedule = schedule.Trim(),
             if (studentStatuses == null || studentStatuses.Count == 0)
             {
                 TempData["Error"] = "No attendance entries were submitted.";
-                return RedirectToAction(nameof(SessionDetails), new { sessionId });
+                return RedirectToAction(nameof(AttendanceRecord), new { sessionId });
             }
 
             var enrolledStudentIds = await _context.ClassEnrollments
@@ -309,7 +309,7 @@ Schedule = schedule.Trim(),
             }
 
             TempData["Success"] = $"Saved attendance for {updatedStudentIds.Count} student(s).";
-            return RedirectToAction(nameof(SessionDetails), new { sessionId });
+            return RedirectToAction(nameof(AttendanceRecord), new { sessionId });
         }
 
         [HttpPost]
@@ -392,17 +392,83 @@ Schedule = schedule.Trim(),
                 AttendanceSessions = classSection.AttendanceSessions
                     .OrderByDescending(s => s.SessionDate)
                     .ToList(),
-                ProfessorName = classSection.Professor?.FullName ?? user.FullName
+                ProfessorName = classSection.Professor?.FullName ?? user.FullName,
+                SecretaryName = classSection.Enrollments
+                    .FirstOrDefault(e => e.IsSecretary)?.Student?.FullName ?? "Not assigned"
             };
 
             return View("~/Views/Professor/AttendanceFolder.cshtml", viewModel);
         }
 
-        // TEMPORARY: Attendance Record design preview
         [HttpGet]
-        public IActionResult AttendanceRecord()
+        public async Task<IActionResult> AttendanceRecord(int sessionId)
         {
-            return View("~/Views/Professor/AttendanceRecord.cshtml");
+            var userId = _userManager.GetUserId(User);
+
+            var session = await _context.AttendanceSessions
+                .Include(s => s.ClassSection)
+                .FirstOrDefaultAsync(s => s.Id == sessionId && s.ClassSection != null && s.ClassSection.ProfessorId == userId);
+
+            if (session == null)
+            {
+                return NotFound();
+            }
+
+            var enrollments = await _context.ClassEnrollments
+                .Include(e => e.Student)
+                .Where(e => e.ClassSectionId == session.ClassSectionId)
+                .OrderBy(e => e.Student!.LastName)
+                .ToListAsync();
+
+            var user = await _userManager.GetUserAsync(User);
+
+            ViewBag.Session = session;
+            ViewBag.ProfessorName = user?.FullName;
+            ViewBag.Records = await _context.AttendanceRecords
+                .Where(r => r.AttendanceSessionId == sessionId)
+                .ToDictionaryAsync(r => r.StudentId);
+            ViewBag.Statuses = await _context.AttendanceStatuses
+                .Where(s => s.ClassSectionId == session.ClassSectionId)
+                .ToDictionaryAsync(s => s.StudentId);
+
+            return View(enrollments);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditClass(int classId, string? course, string? yearSection, string? schedule)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            var classSection = await _context.ClassSections
+                .FirstOrDefaultAsync(c => c.Id == classId && c.ProfessorId == userId && !c.IsArchived);
+
+            if (classSection == null)
+            {
+                return NotFound();
+            }
+
+            var parts = (yearSection ?? "").Split('/', 2, StringSplitOptions.TrimEntries);
+            course = course?.Trim();
+            schedule = schedule?.Trim();
+
+            if (string.IsNullOrEmpty(course) || string.IsNullOrEmpty(schedule) ||
+                parts.Length != 2 || parts[0].Length == 0 || parts[1].Length == 0 ||
+                course.Length > 100 || schedule.Length > 150 || parts[0].Length > 50 || parts[1].Length > 50)
+            {
+                TempData["Error"] = "Complete all fields. Write Year - Section like: 2nd Year / 1";
+            }
+            else
+            {
+                classSection.Course = course;
+                classSection.YearLevel = parts[0];
+                classSection.Section = parts[1];
+                classSection.Schedule = schedule;
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Class information updated.";
+            }
+
+            return RedirectToAction(nameof(AttendanceFolder), new { classCode = classSection.ClassCode });
         }
 
         [HttpPost]
@@ -428,7 +494,7 @@ Schedule = schedule.Trim(),
             if (targetEnrollment == null)
             {
                 TempData["Error"] = "Student is not enrolled in this class.";
-                return RedirectToAction(nameof(ClassDetails), new { id = classId });
+                return RedirectToAction(nameof(AttendanceFolder), new { classCode = classSection.ClassCode });
             }
 
             // Clear previous secretary flag for this class and assign the selected student
@@ -445,7 +511,7 @@ Schedule = schedule.Trim(),
 
             await _context.SaveChangesAsync();
             TempData["Success"] = "Class secretary assigned successfully.";
-            return RedirectToAction(nameof(ClassDetails), new { id = classId });
+            return RedirectToAction(nameof(AttendanceFolder), new { classCode = classSection.ClassCode });
         }
 
         [HttpPost]
@@ -458,9 +524,9 @@ Schedule = schedule.Trim(),
                 return Challenge();
             }
 
-            var ownsClass = await _context.ClassSections.AnyAsync(c => c.Id == classId && c.ProfessorId == userId);
+            var ownedClass = await _context.ClassSections.FirstOrDefaultAsync(c => c.Id == classId && c.ProfessorId == userId);
 
-            if (!ownsClass)
+            if (ownedClass == null)
             {
                 return Forbid();
             }
@@ -482,7 +548,7 @@ Schedule = schedule.Trim(),
                 TempData["Success"] = "Student removed from the class.";
             }
 
-            return RedirectToAction(nameof(ClassDetails), new { id = classId });
+            return RedirectToAction(nameof(AttendanceFolder), new { classCode = ownedClass.ClassCode });
 
         }
     }

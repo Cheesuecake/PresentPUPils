@@ -153,6 +153,7 @@ namespace PresentPUPils.Controllers
 
             var enrollment = await _context.ClassEnrollments
                 .Include(e => e.ClassSection)
+                    .ThenInclude(c => c!.Professor)
                 .FirstOrDefaultAsync(e => e.ClassSectionId == classId && e.StudentId == userId);
 
             if (enrollment == null || enrollment.ClassSection == null)
@@ -174,7 +175,18 @@ namespace PresentPUPils.Controllers
             ViewBag.AttendanceStatus = attendanceStatus;
             ViewBag.IsClassSecretary = enrollment.IsSecretary;
 
-            return View(records);
+            var secretary = await _context.ClassEnrollments
+                .Include(e => e.Student)
+                .FirstOrDefaultAsync(e => e.ClassSectionId == classId && e.IsSecretary);
+            ViewBag.SecretaryName = secretary?.Student?.FullName ?? "Not assigned";
+
+            // Warning status as of each attendance date
+            ViewBag.RunningStatus = records.ToDictionary(
+                r => r.Id,
+                r => _warningStatusService.Evaluate(userId, classId, records.Where(x =>
+                    x.AttendanceSession!.SessionDate <= r.AttendanceSession!.SessionDate)).StatusLabel);
+
+            return View("StudentClasses", records);
         }
 
         // ---- Page actions from master (UI pages) ----
@@ -191,7 +203,7 @@ namespace PresentPUPils.Controllers
 
         public IActionResult StudentClasses()
         {
-            return View();
+            return RedirectToAction(nameof(Index));
         }
 
         public IActionResult StudentClassList()
