@@ -99,7 +99,7 @@ namespace PresentPUPils.Controllers
                 return View(model);
             }
 
-            var allowedRoles = new[] { "Student", "Professor", "Secretary", "President" };
+            var allowedRoles = new[] { "Student", "Professor", "Secretary" };
             var role = allowedRoles.Contains(model.Role) ? model.Role : "Student";
             if (await _roleManager.RoleExistsAsync(role))
                 await _userManager.AddToRoleAsync(user, role);

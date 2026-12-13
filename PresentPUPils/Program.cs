@@ -21,8 +21,8 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
-// Register Services folder classes
-builder.Services.AddTransient<IEmailSender, EmailSender>();
+builder.Services.AddTransient<EmailSender>();
+builder.Services.AddTransient<IEmailSender>(sp => sp.GetRequiredService<EmailSender>());
 builder.Services.AddScoped<IWarningStatusService, WarningStatusService>();
 
 builder.Services.AddControllersWithViews();

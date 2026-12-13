@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using PresentPUPils.Data;
 using PresentPUPils.Models;
 
@@ -13,7 +14,7 @@ namespace PresentPUPils.Services
     public class WarningStatusService : IWarningStatusService
     {
         private readonly ApplicationDbContext _context;
-        private readonly EmailSender _emailSender;
+        private readonly IEmailSender _emailSender;
 
         //syllabus thresholds: 3 Lates = 1 Absence; 2 Absences = 1st Warning; 3+ Absences = 2nd Warning
         private const int LatesPerAbsence = 3;
