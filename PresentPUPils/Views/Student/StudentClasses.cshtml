@@ -78,7 +78,7 @@
             </div>
             <a class="home-page" style="color:white;text-decoration:none" asp-controller="Student" asp-action="Index">Home page</a>
         </div>
-        <div class="class-list">
+        <div class="class-list" style="cursor:pointer" onclick="location.href='@Url.Action("ClassList", "Student", new { classId = classSection.Id })'">
             <div class="class-list-child">
             </div>
             <div class="export-pdf-file">Class list</div>

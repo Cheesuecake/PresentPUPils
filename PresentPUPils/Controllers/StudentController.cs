@@ -189,6 +189,31 @@ namespace PresentPUPils.Controllers
             return View("StudentClasses", records);
         }
 
+        public async Task<IActionResult> ClassList(int classId)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            var enrollment = await _context.ClassEnrollments
+                .Include(e => e.ClassSection)
+                    .ThenInclude(c => c!.Professor)
+                .FirstOrDefaultAsync(e => e.ClassSectionId == classId && e.StudentId == userId);
+
+            if (enrollment == null || enrollment.ClassSection == null)
+            {
+                return Forbid();
+            }
+
+            var roster = await _context.ClassEnrollments
+                .Include(e => e.Student)
+                .Where(e => e.ClassSectionId == classId)
+                .OrderBy(e => e.Student!.LastName)
+                .ToListAsync();
+
+            ViewBag.ClassSection = enrollment.ClassSection;
+
+            return View("StudentClassList", roster);
+        }
+
         // ---- Page actions from master (UI pages) ----
 
         public IActionResult StudentPage()
@@ -208,17 +233,17 @@ namespace PresentPUPils.Controllers
 
         public IActionResult StudentClassList()
         {
-            return View();
+            return RedirectToAction(nameof(Index));
         }
 
         public IActionResult SecretaryClasses()
         {
-            return View();
+            return RedirectToAction(nameof(Index));
         }
 
         public IActionResult SecretaryAttendance()
         {
-            return View();
+            return RedirectToAction(nameof(Index));
         }
     }
 }
