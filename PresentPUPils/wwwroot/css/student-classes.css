@@ -1,0 +1,404 @@
+﻿html,
+body {
+        margin: 0;
+        padding: 0;
+        background-color: #FFE39B;
+        overflow-x: hidden;
+}
+
+.student-classes,
+.classes-student {
+    width: 100%;
+    max-width: 1440px;
+    min-height: 1024px;
+    margin: 0 auto;
+    position: relative;
+    background-color: #fff;
+    font-size: 30px;
+    color: #fff;
+    font-family: 'Instrument Sans';
+}
+
+    .student-classes .bg,
+    .classes-student .bg {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .student-classes .background,
+    .classes-student .background {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+
+    .student-classes .bg-child,
+    .classes-student .bg-child {
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(1343px, calc(100% - 96px));
+    }
+
+.bg {
+    position: absolute;
+    top: -33px;
+    left: -98px;
+    width: 1917px;
+    height: 1078px;
+}
+
+.background {
+    position: absolute;
+    top: 33px;
+    left: 98px;
+    width: 1440px;
+    height: 1024px;
+    background-color: #ffe39b;
+   
+}
+
+.image-1-icon {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    width: 1844px;
+    height: 1037px;
+    object-fit: cover;
+}
+
+.bg-child {
+    position: absolute;
+    top: 63px;
+    left: 128px;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25) inset;
+    filter: blur(4px);
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(136, 52, 52, 0.5) 10.98%, rgba(85, 33, 33, 0.5) 63.64%, rgba(16, 6, 6, 0.5));
+    border: 1px solid #000;
+    box-sizing: border-box;
+    width: 1343px;
+    height: 925px;
+}
+
+.search {
+    position: absolute;
+    top: 80px;
+    left: 400px;
+    width: 967px;
+    height: 70px;
+    flex-shrink: 0;
+    text-align: center;
+    color: #6a6a6a;
+    font-family: Inter;
+}
+
+.search-child {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25), 0px 4px 4px rgba(0, 0, 0, 0.25) inset;
+    border-radius: 20px;
+    background-color: #fff;
+    border: 1px solid #000;
+    box-sizing: border-box;
+    width: 967px;
+    height: 70px;
+}
+
+.search2 {
+    position: absolute;
+    top: 18px;
+    left: 71.02px;
+    font-weight: 500;
+    display: inline-block;
+    width: 123.5px;
+    height: 34px;
+}
+
+.search-icon {
+    position: absolute;
+    top: 19px;
+    left: 22.95px;
+    width: 48.1px;
+    height: 33px;
+    object-fit: cover;
+}
+
+.course-blah3 {
+    position: absolute;
+    top: 80px;
+    left: 88px;
+    width: 291px;
+    height: 412px;
+    flex-shrink: 0;
+    font-size: 40px;
+}
+
+.course-yearsection-time {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    font-size: 48px;
+    font-weight: 600;
+    text-shadow: 1px 0 0 #000, 0 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000;
+}
+
+.professor-name-secretary {
+    position: absolute;
+    top: 188px;
+    left: 0px;
+    font-size: 24px;
+    display: inline-block;
+    font-weight: 500;
+    width: 225px;
+    height: 92px;
+    text-shadow: 0.5px 0 0 #000, 0 0.5px 0 #000, -0.5px 0 0 #000, 0 -0.5px 0 #000;
+}
+
+.class-code {
+    position: absolute;
+    top: 265px;
+    left: 0px;
+    font-weight: 600;
+    display: inline-block;
+    width: 225px;
+    height: 92px;
+    text-shadow: 1px 0 0 #000, 0 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000;
+}
+
+.h4td0g {
+    position: absolute;
+    top: 320px;
+    left: 0px;
+    font-weight: 600;
+    color: #240c0c;
+    display: inline-block;
+    width: 225px;
+    height: 92px;
+    text-shadow: 1px 0 0 #000, 0 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000;
+}
+
+.copy-code {
+    position: absolute;
+    top: 370px;
+    left: 29px;
+    font-size: 16px;
+    display: inline-block;
+    font-weight: 500;
+    color: #55392c;
+    width: 89px;
+    height: 23px;
+}
+
+.file-icon {
+    position: absolute;
+    top: 368px;
+    left: 0px;
+    width: 30px;
+    height: 25px;
+    object-fit: cover;
+}
+
+.files {
+    position: absolute;
+    top: 177px;
+    left: 400px;
+    width: 968px;
+    height: 769px;
+    flex-shrink: 0;
+    text-align: center;
+    color: #000;
+}
+
+.files-child {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25), 0px 4px 4px rgba(0, 0, 0, 0.25) inset;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(255, 254, 244, 0.7), rgba(255, 227, 155, 0.7) 86.54%);
+    border: 1px solid #000;
+    box-sizing: border-box;
+    width: 968px;
+    height: 769px;
+}
+
+.date {
+    position: absolute;
+    top: 23px;
+    left: 121px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.div {
+    position: absolute;
+    top: 66px;
+    left: 75px;
+    font-size: 24px;
+    letter-spacing: 0.01em;
+    line-height: 45px;
+    font-weight: 500;
+    color: #4d0c0c;
+    display: inline-block;
+    width: 160px;
+    height: 650px;
+    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+.first-warning {
+    position: absolute;
+    top: 331px;
+    left: 721px;
+    font-size: 48px;
+    letter-spacing: 0.01em;
+    line-height: 45px;
+    display: inline-block;
+    color: #4d0c0c;
+    width: 217px;
+    height: 105px;
+    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+.present-present-present {
+    position: absolute;
+    top: 66px;
+    left: 384px;
+    font-size: 24px;
+    letter-spacing: 0.01em;
+    line-height: 45px;
+    font-weight: 500;
+    color: #4d0c0c;
+    display: inline-block;
+    width: 263px;
+    height: 650px;
+    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+.attendance {
+    position: absolute;
+    top: 25px;
+    left: 436px;
+    font-weight: 600;
+    text-align: left;
+    display: inline-block;
+    width: 179px;
+    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+.status {
+    position: absolute;
+    top: 23px;
+    left: 778px;
+    font-weight: 600;
+    display: inline-block;
+    width: 104px;
+    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+.assign {
+    position: absolute;
+    top: 889px;
+    left: 166px;
+    width: 130px;
+    height: 50px;
+    flex-shrink: 0;
+    font-size: 20px;
+}
+
+.assign-child {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25), 0px 4px 4px rgba(0, 0, 0, 0.25) inset;
+    border-radius: 20px;
+    background: linear-gradient(179.65deg, #d61c1c, #a61717 50%, #761111);
+    border: 1px solid #000;
+    box-sizing: border-box;
+    width: 130px;
+    height: 50px;
+}
+
+.home-page {
+    position: absolute;
+    top: 13px;
+    left: 12px;
+    font-weight: 600;
+}
+
+.class-list {
+    position: absolute;
+    top: 527px;
+    left: 81px;
+    width: 300px;
+    height: 70px;
+    flex-shrink: 0;
+    color: #313131;
+}
+
+.class-list-child {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25), 0px 4px 4px rgba(0, 0, 0, 0.25) inset;
+    background: linear-gradient(179.27deg, #ffd86c, #a67735);
+    border: 1px solid #000;
+    box-sizing: border-box;
+    width: 300px;
+    height: 70px;
+}
+
+.class-list-item {
+    position: absolute;
+    top: 14px;
+    left: 17px;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25) inset, 0px 4px 4px rgba(0, 0, 0, 0.25);
+    border-radius: 50%;
+    background-color: #d9d9d9;
+    border: 1px solid #000;
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+}
+
+.myspace-icon {
+    position: absolute;
+    top: 19px;
+    left: 22px;
+    width: 30px;
+    height: 30px;
+    object-fit: cover;
+}
+
+.export {
+    position: absolute;
+    top: 609px;
+    left: 81px;
+    width: 300px;
+    height: 70px;
+    flex-shrink: 0;
+    color: #313131;
+}
+
+.export-pdf-file {
+    position: absolute;
+    top: 16px;
+    left: 70px;
+    font-weight: 600;
+}
+
+.print-icon {
+    position: absolute;
+    top: 21px;
+    left: 24px;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    width: 25px;
+    height: 25px;
+    object-fit: cover;
+}
+
+

@@ -1,0 +1,116 @@
+﻿@model IEnumerable<PresentPUPils.Models.ClassEnrollment>
+
+@{
+    var statusMap = ViewBag.StatusMap as Dictionary<int, AttendanceStatus>;
+    ViewData["Title"] = "Student Page";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Coustard&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/student-page.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/join-modal.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="student-page">
+        <div class="bg">
+            <img class="rectangle" src="~/images/present pupils png/whitebg-stpage.png" />
+            <img class="image" src="~/images/image-1.png" />
+        </div>
+        <div class="welcome">
+            <img class="present-pupils-logo" src="~/images/logo.png.png" />
+            <div class="text-wrapper">Welcome, @ViewBag.FirstName!</div>
+        </div>
+        <div class="classes">
+            <div class="div"></div>
+            <div class="rectangle-2"></div>
+            <input type="search" id="classSearch" class="search-input" placeholder="Search" autocomplete="off" />
+            <img class="search" src="~/images/present pupils png/Search.png" />
+            <div class="text-wrapper-3">Classes</div>
+            <img class="line" src="~/images/line-1.svg" />
+            <div class="class-grid">
+                @foreach (var enrollment in Model)
+                {
+                    var cls = enrollment.ClassSection!;
+                    <div class="class-card" tabindex="0" data-class-id="@cls.Id" data-class-name="@cls.SubjectName">
+                        <div class="card-title">@cls.SubjectName</div>
+                        <div>@cls.YearLevel - @cls.Section</div>
+                        <div>@cls.Schedule</div>
+                        <div class="card-professor">@cls.Professor?.FullName</div>
+                        @if (statusMap != null && statusMap.TryGetValue(cls.Id, out var status))
+                        {
+                            <div class="card-status">Status: @status.StatusLabel</div>
+                        }
+                    </div>
+                }
+                @if (!Model.Any())
+                {
+                    <p>You have not joined a class yet.</p>
+                }
+            </div>
+        </div>
+        <div class="right-side">
+            @* LOG OUT:*@
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="rectangle-6 logout-button">Log out</button>
+            </form>
+
+            <div class="group">
+                <div class="rectangle-7"></div>
+                @* JOIN CLASS: *@
+                <div class="ellipse" id="joinBtn"></div>
+                <div class="text-wrapper-8" id="joinText">Join class</div>
+                @* UNENROLL: *@
+                <div class="text-wrapper-9" id="unenrollText">Unenroll class</div>
+                <img class="plus" src="~/images/present pupils png/Plus.png" />
+                <div class="ellipse-2" id="unenrollBtn"></div>
+                <img class="delete" src="~/images/present pupils png/Delete.png" />
+            </div>
+
+            @* ACCOUNT SETTINGS:  *@
+            <a class="text-wrapper-10" asp-controller="Student" asp-action="AccountSettings">Account Settings</a>
+            <div class="text-wrapper-11">@ViewBag.FullName</div>
+            <div class="ellipse-3"></div>
+        </div>
+    </div>
+
+    @* Messages from the controller *@
+    @if (TempData["Success"] != null)
+    {
+        <div class="page-message success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="page-message error">@TempData["Error"]</div>
+    }
+
+    @* MODAL (popup) Join class *@
+    <div id="joinModal" class="join-class" style="display: none;">
+        <div class="bg"></div>
+        <form class="info" asp-controller="Student" asp-action="JoinClass" method="post">
+            <div class="text-wrapper">Enter class code</div>
+            <input type="text" id="classCode" name="classCode" class="rectangle-2" placeholder="Class code" maxlength="20" required />
+            <div class="modal-actions">
+                <button type="submit" class="rectangle">
+                    <span class="text-wrapper-2">Join</span>
+                </button>
+                <button type="button" id="cancelJoin" class="div">
+                    <span class="text-wrapper-3">Cancel</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    @* Sent when the student confirms Unenroll *@
+    <form id="unenrollForm" asp-controller="Student" asp-action="UnenrollClass" method="post" hidden>
+        <input type="hidden" id="unenrollClassId" name="classId" />
+    </form>
+
+    <script src="~/js/student-page.js" asp-append-version="true"></script>
+</body>
+</html>
