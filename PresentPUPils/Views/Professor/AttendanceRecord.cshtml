@@ -1,5 +1,13 @@
-﻿@{
+﻿@model List<PresentPUPils.Models.ClassEnrollment>
+
+@{
     ViewData["Title"] = "Attendance Record";
+    var session = (AttendanceSessions)ViewBag.Session;
+    var classSection = session.ClassSection!;
+    var records = (Dictionary<string, AttendanceRecord>)ViewBag.Records;
+    var statuses = (Dictionary<string, AttendanceStatus>)ViewBag.Statuses;
+    var secretary = Model.FirstOrDefault(e => e.IsSecretary)?.Student?.FullName ?? "Not assigned";
+    var choices = new[] { "Present", "Late", "Absent" };
 }
 
 @section Styles {
@@ -16,17 +24,17 @@
         <section class="record-sidebar">
             <div class="record-class-details">
                 <h2>
-                    Course<br />
-                    Year/Section<br />
-                    Time
+                    @classSection.Course<br />
+                    @classSection.YearLevel / @classSection.Section<br />
+                    @classSection.Schedule
                 </h2>
 
                 <div class="record-names">
-                    <p>Professor Name</p>
-                    <p>Secretary Name</p>
+                    <p>@ViewBag.ProfessorName</p>
+                    <p>@secretary</p>
                 </div>
 
-                <p class="record-date">12-13-2026</p>
+                <p class="record-date">@session.SessionDate.ToString("MM-dd-yyyy")</p>
 
                 <button type="button" class="export-button" onclick="window.print()">
                     <span class="printer-icon">
@@ -36,8 +44,7 @@
                 </button>
             </div>
 
-            <a href="#" class="class-page-button"
-               onclick="history.back(); return false;">
+            <a asp-controller="Professor" asp-action="AttendanceFolder" asp-route-classCode="@classSection.ClassCode" class="class-page-button">
                 Class page
             </a>
         </section>
@@ -64,130 +71,61 @@
 
             <!-- ATTENDANCE TABLE -->
             <section class="record-table-panel">
-                <div class="table-scroll">
-                    <table class="attendance-record-table">
-                        <thead>
-                            <tr>
-                                <th scope="col">Class List</th>
-                                <th scope="col">Attendance</th>
-                                <th scope="col">Status</th>
-                            </tr>
-                        </thead>
+                <form asp-controller="Professor" asp-action="MarkBulkAttendance" method="post">
+                    <input type="hidden" name="sessionId" value="@session.Id" />
 
-                        <tbody id="attendance-table-body">
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Absent</td>
-                                <td><span class="status-badge status-warning">1st Warning</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Late</td>
-                                <td><span class="status-badge status-warning">2nd Warning</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Late</td>
-                                <td><span class="status-badge status-warning">1st Warning</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Absent</td>
-                                <td><span class="status-badge status-warning">2nd Warning</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Absent</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-warning">1st Warning</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-warning">1st Warning</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                            <tr>
-                                <td>Kaisha Laron Inocencio</td>
-                                <td>Present</td>
-                                <td><span class="status-badge status-safe">Safe</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                    <div class="table-scroll">
+
+                        <table class="attendance-record-table">
+
+                            <thead>
+                                <tr>
+                                    <th scope="col">Class List</th>
+                                    <th scope="col">Attendance</th>
+                                    <th scope="col">Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="attendance-table-body">
+                                @foreach (var enrollment in Model)
+                                {
+                                    records.TryGetValue(enrollment.StudentId, out var record);
+                                    statuses.TryGetValue(enrollment.StudentId, out var status);
+                                    var label = status?.StatusLabel ?? "Safe";
+                                    <tr>
+                                        <td>@enrollment.Student!.FullName</td>
+                                        <td>
+                                            <select name="studentStatuses[@(enrollment.StudentId)]" aria-label="Attendance for @enrollment.Student!.FullName">
+                                                <option value="">Not marked</option>
+                                                @foreach (var choice in choices)
+                                                {
+                                                    <option value="@choice" selected="@(record?.Status == choice)">@choice</option>
+                                                }
+                                            </select>
+                                        </td>
+                                        <td><span class="status-badge @(label == "Safe" ? "status-safe" : "status-warning")">@label</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    @if (Model.Any())
+                    {
+                        <button type="submit" class="export-button">Save attendance</button>
+                    }
+                    else
+                    {
+                        <p>No students have joined this class yet.</p>
+                    }
+                </form>
+
+                @if (TempData["Success"] != null || TempData["Error"] != null)
+                {
+                    <p role="status">@(TempData["Error"] ?? TempData["Success"])</p>
+                }
 
                 <p id="no-record-results" class="record-empty-state" hidden>
                     No matching records found.
@@ -215,7 +153,7 @@
                     let visibleCount = 0;
 
                     rows.forEach(function (row) {
-                        const rowText = (row.textContent || "").toLowerCase();
+                        const rowText = (row.cells[0].textContent || "").toLowerCase();
                         const matches = rowText.includes(searchValue);
 
                         row.hidden = !matches;
