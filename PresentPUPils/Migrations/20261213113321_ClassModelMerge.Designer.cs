@@ -12,8 +12,8 @@ using PresentPUPils.Data;
 namespace PresentPUPils.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261208143756_FixClassCodeIndex")]
-    partial class FixClassCodeIndex
+    [Migration("20261213113321_ClassModelMerge")]
+    partial class ClassModelMerge
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -228,6 +228,10 @@ namespace PresentPUPils.Migrations
 
                     b.Property<string>("ProfilePictureUrl")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Program")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Section")
                         .HasMaxLength(50)
