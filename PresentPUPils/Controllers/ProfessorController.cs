@@ -1,3 +1,4 @@
+using PresentPUPils.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -349,6 +350,61 @@ Schedule = schedule.Trim(),
             return RedirectToAction("Index");
         }
 
+        [HttpGet]
+        public async Task<IActionResult> AttendanceFolder(string classCode)
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            if (string.IsNullOrWhiteSpace(classCode))
+            {
+                return RedirectToAction("Index");
+            }
+
+            var classSection = await _context.ClassSections
+                .Include(c => c.Professor)
+                .Include(c => c.Enrollments)
+                    .ThenInclude(e => e.Student)
+                .Include(c => c.AttendanceSessions)
+                .FirstOrDefaultAsync(c =>
+                    c.ClassCode == classCode &&
+                    c.ProfessorId == user.Id &&
+                    !c.IsArchived);
+
+            if (classSection == null)
+            {
+                return NotFound();
+            }
+
+            var viewModel = new ProfessorAttendanceFolderViewModel
+            {
+                Class = classSection,
+                Students = classSection.Enrollments
+                    .Where(e => e.Student != null)
+                    .Select(e => e.Student!)
+                    .OrderBy(s => s.LastName)
+                    .ThenBy(s => s.FirstName)
+                    .ToList(),
+                AttendanceSessions = classSection.AttendanceSessions
+                    .OrderByDescending(s => s.SessionDate)
+                    .ToList(),
+                ProfessorName = classSection.Professor?.FullName ?? user.FullName
+            };
+
+            return View("~/Views/Professor/AttendanceFolder.cshtml", viewModel);
+        }
+
+        // TEMPORARY: Attendance Record design preview
+        [HttpGet]
+        public IActionResult AttendanceRecord()
+        {
+            return View("~/Views/Professor/AttendanceRecord.cshtml");
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AssignSecretary(int classId, string studentId)
@@ -427,6 +483,7 @@ Schedule = schedule.Trim(),
             }
 
             return RedirectToAction(nameof(ClassDetails), new { id = classId });
+
         }
     }
 }

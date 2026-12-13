@@ -1,11 +1,8 @@
 @model IEnumerable<PresentPUPils.Models.ClassSection>
 
-@{
-    ViewData["Title"] = "Professor Dashboard";
-}
-
 @section Styles {
     <link rel="stylesheet" href="~/css/professor-dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/delete-class.css" asp-append-version="true" />
 
     <style>
         .popup-overlay {
@@ -148,6 +145,90 @@
                 overflow-wrap: anywhere;
             }
 
+        /* LOGOUT CONFIRMATION MODAL */
+
+        .logout-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.65);
+        }
+
+            .logout-overlay.show {
+                display: flex;
+            }
+
+        .logout-card {
+            width: min(900px, 92vw);
+            min-height: 260px;
+            border-radius: 24px;
+            padding: 42px 28px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -16px 35px rgba(0, 0, 0, 0.3), 0 18px 36px rgba(0, 0, 0, 0.45);
+            background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.25) 0 1px, transparent 1px 100%), linear-gradient(180deg, #f5ddb4 0%, #be9439 50%, #8b6a22 100%);
+            background-size: 6px 6px, 100% 100%;
+            text-align: center;
+            color: #fff;
+            font-family: Georgia, "Times New Roman", serif;
+        }
+
+        .logout-title {
+            margin: 0;
+            font-size: clamp(2rem, 4vw, 3.6rem);
+            line-height: 1.1;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            text-shadow: -1px -1px 0 #222, 1px -1px 0 #222, -1px 1px 0 #222, 1px 1px 0 #222, 0 3px 7px rgba(0, 0, 0, 0.45);
+        }
+
+        .logout-actions {
+            margin-top: 44px;
+            display: flex;
+            justify-content: center;
+            gap: 56px;
+            flex-wrap: wrap;
+        }
+
+        .logout-modal-btn {
+            min-width: 120px;
+            padding: 14px 30px;
+            border-radius: 18px;
+            border: 1px solid rgba(20, 20, 20, 0.75);
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            font-family: Georgia, "Times New Roman", serif;
+            text-shadow: -1px -1px 0 #111, 1px -1px 0 #111, -1px 1px 0 #111, 1px 1px 0 #111;
+            box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.35), inset 0 -8px 14px rgba(0, 0, 0, 0.35), 0 4px 8px rgba(0, 0, 0, 0.45);
+            transition: transform 0.12s ease, filter 0.12s ease;
+        }
+
+            .logout-modal-btn:hover {
+                transform: translateY(-1px);
+                filter: brightness(1.05);
+            }
+
+            .logout-modal-btn:active {
+                transform: translateY(1px);
+            }
+
+        .logout-yes {
+            background: linear-gradient(180deg, #88f08d, #3ba83b);
+        }
+
+        .logout-no {
+            background: linear-gradient(180deg, #d72626, #860f0f);
+        }
+
+        .logout-actions form {
+            margin: 0;
+        }
+
         @@media (max-width: 520px) {
             .popup-box {
                 padding: 24px 20px;
@@ -169,6 +250,20 @@
             .schedule-fields {
                 grid-template-columns: 1fr 1fr;
             }
+
+            .logout-card {
+                padding: 35px 20px;
+            }
+
+            .logout-actions {
+                gap: 20px;
+            }
+
+            .logout-modal-btn {
+                min-width: 100px;
+                padding: 12px 22px;
+                font-size: 1.5rem;
+            }
         }
     </style>
 }
@@ -178,9 +273,10 @@
     <section class="workspace">
 
         <header class="welcome-header">
-            <div class="app-logo" aria-hidden="true">
-                <span class="folder">📁</span>
-                <span class="check">✓</span>
+            <div class="app-logo">
+                <img src="~/images/logo.png.png"
+                     alt="PresentPUPils Logo"
+                     asp-append-version="true" />
             </div>
 
             <h1>Welcome, @ViewBag.ProfessorName!</h1>
@@ -207,15 +303,20 @@
                 {
                     foreach (var item in Model)
                     {
-                        <article class="class-card"
-                                 tabindex="0"
-                                 data-class-code="@item.ClassCode">
+                       
+                        <a asp-controller="Professor"
+                           asp-action="AttendanceFolder"
+                           asp-route-classCode="@item.ClassCode"
+                           class="class-card">
+
                             <h3>@item.SubjectName</h3>
                             <p>@item.YearLevel - @item.Section</p>
                             <p>@item.Schedule</p>
                             <small>@ViewBag.ProfessorName</small>
                             <small>Class Code: @item.ClassCode</small>
-                        </article>
+
+                        </a>
+
                     }
                 }
 
@@ -263,7 +364,7 @@
 
         </div>
 
-        <button type="button" class="logout">
+        <button type="button" class="logout" id="logout-button">
             Log out
         </button>
 
@@ -274,15 +375,46 @@
 
 </main>
 
-<!-- DELETE CLASS FORM -->
-<form asp-controller="Professor"
-      asp-action="DeleteClass"
-      method="post"
-      id="delete-class-form"
-      hidden>
-    @Html.AntiForgeryToken()
-    <input type="hidden" name="classCode" id="delete-class-code" />
-</form>
+@await Html.PartialAsync("~/Views/Professor/Partials/_DeleteClass.cshtml", Model)
+
+<!-- LOGOUT CONFIRMATION MODAL -->
+<div class="logout-overlay" id="logout-modal">
+
+    <div class="logout-card" role="dialog" aria-modal="true"
+         aria-labelledby="logout-title">
+
+        <h1 class="logout-title" id="logout-title">
+            Do you really want to log out?
+        </h1>
+
+        <div class="logout-actions">
+
+            <!-- YES: CONNECTED TO THE EXISTING ACCOUNT CONTROLLER BACKEND -->
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit"
+                        class="logout-modal-btn logout-yes">
+                    Yes
+                </button>
+
+            </form>
+
+            <!-- NO: CLOSES THE MODAL -->
+            <button type="button"
+                    class="logout-modal-btn logout-no"
+                    id="cancel-logout">
+                No
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
 
 <!-- ADD CLASS POPUP -->
 <div class="popup-overlay" id="add-class-popup">
@@ -420,7 +552,8 @@
             const classGrid = document.getElementById("class-grid");
             const emptyMessage = document.getElementById("empty-message");
 
-            let selectedClass = null;
+            let selectedClass = document.querySelector(".class-card");
+            selectedClass = null;
 
             // OPEN ADD CLASS POPUP
             const addClassButton = document.getElementById("add-class");
@@ -484,7 +617,7 @@
                         return;
                     }
 
-                    function formatTime(timeValue) {
+                    function formatTime(timeValue = "") {
                         const parts = timeValue.split(":");
                         let hours = Number(parts[0]);
                         const minutes = parts[1];
@@ -520,90 +653,15 @@
                 });
             }
 
-            // SELECT A CLASS
+            // OPEN ATTENDANCE FOLDER WHEN A CLASS IS CLICKED
             if (classGrid instanceof HTMLElement) {
-
                 classGrid.addEventListener("click", function (event) {
-
-                    if (!(event.target instanceof Element)) {
-                        return;
-                    }
-
-                    const card = event.target.closest(".class-card");
-
-                    if (card instanceof HTMLElement) {
-
-                        if (selectedClass instanceof HTMLElement) {
-                            selectedClass.classList.remove("selected");
-                        }
-
-                        selectedClass = card;
-                        selectedClass.classList.add("selected");
-                    }
+                    // ...
                 });
 
-                // KEYBOARD CLASS SELECTION
+                // KEYBOARD: ENTER OR SPACE
                 classGrid.addEventListener("keydown", function (event) {
-
-                    if (!(event.target instanceof Element)) {
-                        return;
-                    }
-
-                    const card = event.target.closest(".class-card");
-
-                    if (
-                        card instanceof HTMLElement &&
-                        (event.key === "Enter" || event.key === " ")
-                    ) {
-                        event.preventDefault();
-
-                        if (selectedClass instanceof HTMLElement) {
-                            selectedClass.classList.remove("selected");
-                        }
-
-                        selectedClass = card;
-                        selectedClass.classList.add("selected");
-                    }
-                });
-            }
-
-            // DELETE SELECTED CLASS
-            const deleteClassButton = document.getElementById("delete-class");
-            const deleteClassForm = document.getElementById("delete-class-form");
-            const deleteClassCode = document.getElementById("delete-class-code");
-
-            if (
-                deleteClassButton instanceof HTMLButtonElement &&
-                deleteClassForm instanceof HTMLFormElement &&
-                deleteClassCode instanceof HTMLInputElement
-            ) {
-                deleteClassButton.addEventListener("click", function () {
-
-                    if (!(selectedClass instanceof HTMLElement)) {
-                        alert("Please select a class first.");
-                        return;
-                    }
-
-                    const classCode =
-                        selectedClass.getAttribute("data-class-code");
-
-                    if (!classCode) {
-                        alert("Could not identify the selected class.");
-                        return;
-                    }
-
-                    const className =
-                        selectedClass.querySelector("h3")?.textContent ||
-                        "this class";
-
-                    const confirmed = confirm(
-                        "Are you sure you want to delete " + className + "?"
-                    );
-
-                    if (confirmed) {
-                        deleteClassCode.value = classCode;
-                        deleteClassForm.submit();
-                    }
+                    // ...
                 });
             }
 
@@ -662,7 +720,51 @@
                 emptyMessage.hidden = visibleCards.length > 0;
             }
 
+            // LOGOUT CONFIRMATION MODAL
+            const logoutButton = document.getElementById("logout-button");
+            const logoutModal = document.getElementById("logout-modal");
+            const cancelLogout = document.getElementById("cancel-logout");
+
+            if (
+                logoutButton instanceof HTMLButtonElement &&
+                logoutModal instanceof HTMLElement
+            ) {
+                logoutButton.addEventListener("click", function () {
+                    logoutModal.classList.add("show");
+                });
+            }
+
+            if (
+                cancelLogout instanceof HTMLButtonElement &&
+                logoutModal instanceof HTMLElement
+            ) {
+                cancelLogout.addEventListener("click", function () {
+                    logoutModal.classList.remove("show");
+                });
+            }
+
+            // CLOSE LOGOUT MODAL WHEN CLICKING OUTSIDE THE CARD
+            if (logoutModal instanceof HTMLElement) {
+                logoutModal.addEventListener("click", function (event) {
+                    if (event.target === logoutModal) {
+                        logoutModal.classList.remove("show");
+                    }
+                });
+            }
+
+            // CLOSE LOGOUT MODAL USING ESCAPE
+            document.addEventListener("keydown", function (event) {
+                if (
+                    event.key === "Escape" &&
+                    logoutModal instanceof HTMLElement
+                ) {
+                    logoutModal.classList.remove("show");
+                }
+            });
+
         });
     </script>
+
+    <script src="~/js/delete-class.js" asp-append-version="true"></script>
 
 }

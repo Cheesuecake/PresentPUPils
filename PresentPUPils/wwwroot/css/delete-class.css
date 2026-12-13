@@ -1,0 +1,372 @@
+﻿
+/* =========================================
+   DELETE CLASS MODAL OVERLAY
+========================================= */
+
+.delete-class-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.65);
+}
+
+    .delete-class-overlay.show {
+        display: flex;
+    }
+
+/* =========================================
+   SCREEN VISIBILITY
+========================================= */
+
+.delete-class-screen[hidden] {
+    display: none !important;
+}
+
+/* =========================================
+   SEARCH SCREEN
+========================================= */
+
+.delete-class-panel {
+    width: min(520px, 95vw);
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    padding: 28px;
+    border: 2px solid #6b4815;
+    border-radius: 18px;
+    background: radial-gradient(circle, rgba(255,255,255,.18) 1px, transparent 1.5px) 0 0 / 5px 5px, linear-gradient(180deg, #f8e8c9, #eac77e 55%, #b88625);
+    box-shadow: 0 6px 20px rgba(0,0,0,.4);
+}
+
+    .delete-class-panel h2 {
+        margin: 0 0 20px;
+        color: white;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 32px;
+        text-align: center;
+        text-shadow: 1px 1px 2px #222;
+    }
+
+/* SEARCH BAR */
+
+.delete-class-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid #555;
+    border-radius: 12px;
+    background: #fff;
+}
+
+    .delete-class-search span {
+        color: #777;
+        font-size: 24px;
+    }
+
+    .delete-class-search input {
+        width: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 16px;
+    }
+
+/* CLASS RESULTS */
+
+.delete-class-results {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 100px;
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 16px;
+    padding: 5px;
+}
+
+.delete-class-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+    border: 1px solid #555;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #f0f0e8, #bdbdb0);
+    color: #171717;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,.2);
+}
+
+    .delete-class-item:hover {
+        outline: 2px solid #a66c1c;
+    }
+
+    .delete-class-item.selected {
+        outline: 3px solid #7d281f;
+        background: #f5d98b;
+    }
+
+    .delete-class-item strong {
+        font-size: 17px;
+    }
+
+    .delete-class-item small {
+        color: #555;
+        overflow-wrap: anywhere;
+    }
+
+.delete-class-empty {
+    padding: 16px;
+    color: #333;
+    text-align: center;
+}
+
+/* SEARCH SCREEN BUTTONS */
+
+.delete-class-actions {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+    .delete-class-actions button {
+        min-width: 110px;
+        padding: 11px 22px;
+        border: 1px solid #333;
+        border-radius: 12px;
+        color: white;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 17px;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0,0,0,.3);
+    }
+
+.delete-class-remove {
+    background: linear-gradient(#ef5555, #a50000);
+}
+
+    .delete-class-remove:disabled {
+        cursor: not-allowed;
+        opacity: .5;
+    }
+
+.delete-class-cancel {
+    background: linear-gradient(#777, #444);
+}
+
+/* =========================================
+   CONFIRMATION SCREEN
+========================================= */
+
+.delete-class-confirm-screen {
+    position: relative;
+    width: min(480px, 95vw);
+    padding: 45px 30px 35px;
+    border: 2px solid #6b4815;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #f8e8c9, #eac77e 55%, #b88625);
+    box-shadow: 0 6px 20px rgba(0,0,0,.4);
+    text-align: center;
+}
+
+    .delete-class-confirm-screen h2 {
+        margin: 15px 0 12px;
+        color: white;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 30px;
+        text-shadow: 1px 1px 2px #222;
+    }
+
+#delete-class-selected-name {
+    color: #49320e;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+/* BACK ARROW */
+
+.delete-class-back {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    border: none;
+    background: transparent;
+    color: #49320e;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+/* YES AND NO BUTTONS */
+
+.delete-class-confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 28px;
+}
+
+    .delete-class-confirm-actions button {
+        min-width: 110px;
+        padding: 11px 25px;
+        border: 1px solid #333;
+        border-radius: 12px;
+        color: white;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0,0,0,.3);
+    }
+
+.delete-class-yes {
+    background: linear-gradient(#35a853, #16752e);
+}
+
+.delete-class-no {
+    background: linear-gradient(#ef5555, #a50000);
+}
+
+
+/* =========================================
+   SUCCESS SCREEN - SAME SIZE AS CONFIRMATION
+========================================= */
+
+.delete-class-success-screen {
+    position: relative;
+    width: min(480px, 95vw);
+    min-height: 0;
+    padding: 45px 30px 35px;
+    border: 2px solid #6b4815;
+    border-radius: 18px;
+    background-color: #b88625;
+    background-image: linear-gradient( 180deg, rgba(251,222,170,0.72) 0%, rgba(206,158,74,0.76) 52%, rgba(96,64,29,0.84) 100% ), url('https://c.animaapp.com/IwrKP_KQ1dFKDmMbTFhNjg/img/uploaded-asset-1797084192058-0.png');
+    background-size: cover;
+    background-position: center;
+    background-blend-mode: multiply;
+    box-shadow: 0 6px 20px rgba(0,0,0,.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    animation: deleteClassPop .25s ease-out;
+}
+
+    .delete-class-success-screen h2 {
+        margin: 0;
+        color: #fff;
+        font-family: Georgia, serif;
+        font-size: 30px;
+        font-weight: bold;
+        line-height: 1.12;
+        text-shadow: -1px -1px 0 rgba(14,31,64,0.95), 1px -1px 0 rgba(14,31,64,0.95), -1px 1px 0 rgba(14,31,64,0.95), 1px 1px 0 rgba(14,31,64,0.95), 0 3px 2px rgba(0,0,0,0.55);
+    }
+
+.delete-class-okay {
+    margin-top: 22px;
+    padding: 8px 20px;
+    border: 2px solid #2b5d1f;
+    border-radius: 20px;
+    background: linear-gradient( 180deg, #C5F68A 0%, #9BDA60 42%, #619E38 100% );
+    color: #fff;
+    font-family: Georgia, serif;
+    font-size: 18px;
+    font-weight: bold;
+    line-height: 1;
+    text-shadow: 1px 1px 2px rgba(31,59,21,0.95);
+    box-shadow: 0 3px 0 rgba(31,59,21,0.75), inset 0 1px 2px rgba(255,255,255,0.45);
+    cursor: pointer;
+}
+
+    .delete-class-okay:hover {
+        filter: brightness(1.08);
+    }
+
+
+    /* SUCCESS HEADING */
+
+    .delete-class-success-screen h2 {
+        margin: 0;
+        color: #fff;
+        font-family: Georgia, serif;
+        font-size: 40px;
+        font-weight: bold;
+        line-height: 1.12;
+        letter-spacing: 0.01em;
+        text-shadow: -1px -1px 0 rgba(14,31,64,0.95), 1px -1px 0 rgba(14,31,64,0.95), -1px 1px 0 rgba(14,31,64,0.95), 1px 1px 0 rgba(14,31,64,0.95), 0 3px 2px rgba(0,0,0,0.55);
+    }
+
+/* OKAY BUTTON */
+
+.delete-class-okay {
+    margin-top: 32px;
+    padding: 10px 27px;
+    border: 2px solid #2b5d1f;
+    border-radius: 20px;
+    background: linear-gradient( 180deg, #C5F68A 0%, #9BDA60 42%, #619E38 100% );
+    color: #fff;
+    font-family: Georgia, serif;
+    font-size: 22px;
+    font-weight: bold;
+    line-height: 1;
+    text-shadow: -1px -1px 0 rgba(31,59,21,0.95), 1px -1px 0 rgba(31,59,21,0.95), -1px 1px 0 rgba(31,59,21,0.95), 1px 1px 0 rgba(31,59,21,0.95);
+    box-shadow: 0 3px 0 rgba(31,59,21,0.75), inset 0 1px 2px rgba(255,255,255,0.45);
+    cursor: pointer;
+}
+
+    .delete-class-okay:hover {
+        filter: brightness(1.08);
+    }
+
+/* POPUP ANIMATION */
+
+@keyframes deleteClassPop {
+    from {
+        opacity: 0;
+        transform: scale(.85);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 520px) {
+
+    .delete-class-panel {
+        padding: 22px 16px;
+    }
+
+        .delete-class-panel h2 {
+            font-size: 27px;
+        }
+
+    .delete-class-confirm-screen {
+        padding: 45px 18px 28px;
+    }
+
+        .delete-class-confirm-screen h2 {
+            font-size: 25px;
+        }
+
+    .delete-class-success-screen h2 {
+        font-size: 38px;
+    }
+
+    .delete-class-okay {
+        font-size: 22px;
+    }
+}
