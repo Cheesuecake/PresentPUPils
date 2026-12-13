@@ -21,6 +21,9 @@ namespace PresentPUPils.Models
         [StringLength(100)]
         public string? Faculty { get; set; }
 
+        [StringLength(100)]
+        public string? Course { get; set; }
+
         [StringLength(50)]
         public string? Section { get; set; }
 
