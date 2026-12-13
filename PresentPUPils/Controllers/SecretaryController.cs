@@ -8,6 +8,7 @@ using PresentPUPils.Services;
 
 namespace PresentPUPils.Controllers
 {
+    [Authorize]
     public class SecretaryController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -125,7 +126,7 @@ namespace PresentPUPils.Controllers
                 return Challenge();
             }
 
-            var enrollment = await _context.ClassEnrollments.Include(e => e.ClassSection).FirstOrDefaultAsync(e => e.ClassSectionId == classId && e.StudentId == userId);
+            var enrollment = await _context.ClassEnrollments.Include(e => e.ClassSection).ThenInclude(c => c!.Professor).FirstOrDefaultAsync(e => e.ClassSectionId == classId && e.StudentId == userId);
 
             if (enrollment == null || !enrollment.IsSecretary || enrollment.ClassSection == null)
             {
@@ -142,7 +143,7 @@ namespace PresentPUPils.Controllers
             ViewBag.Roster = roster;
             ViewBag.Statuses = statuses;
 
-            return View(sessions);
+            return View("~/Views/Student/SecretaryClasses.cshtml", sessions);
         }
 
         public async Task<IActionResult> SessionDetails(int sessionId)
@@ -153,7 +154,7 @@ namespace PresentPUPils.Controllers
                 return Challenge();
             }
 
-            var session = await _context.AttendanceSessions.Include(s => s.ClassSection).FirstOrDefaultAsync(s => s.Id == sessionId);
+            var session = await _context.AttendanceSessions.Include(s => s.ClassSection).ThenInclude(c => c!.Professor).FirstOrDefaultAsync(s => s.Id == sessionId);
 
             if (session == null || session.ClassSection == null)
             {
@@ -174,8 +175,72 @@ namespace PresentPUPils.Controllers
             ViewBag.Session = session;
             ViewBag.ClassSection = session.ClassSection;
             ViewBag.RecordsMap = existingRecords;
+            ViewBag.Statuses = await _context.AttendanceStatuses.Where(s => s.ClassSectionId == session.ClassSectionId).ToDictionaryAsync(s => s.StudentId);
 
-            return View(enrollments);
+            return View("~/Views/Student/SecretaryAttendance.cshtml", enrollments);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddFolder(int classId, DateTime sessionDate)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            var isSecretary = await _context.ClassEnrollments.AnyAsync(e => e.ClassSectionId == classId && e.StudentId == userId && e.IsSecretary);
+            if (!isSecretary)
+            {
+                return Forbid();
+            }
+
+            var exists = await _context.AttendanceSessions.AnyAsync(s => s.ClassSectionId == classId && s.SessionDate.Date == sessionDate.Date);
+
+            if (sessionDate == default || exists)
+            {
+                TempData["Error"] = exists ? "A folder for that date already exists." : "Please choose a date.";
+            }
+            else
+            {
+                _context.AttendanceSessions.Add(new AttendanceSessions { ClassSectionId = classId, SessionDate = sessionDate.Date });
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Folder added.";
+            }
+
+            return RedirectToAction(nameof(ManageSessions), new { classId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveFolder(int sessionId)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            var session = await _context.AttendanceSessions.FirstOrDefaultAsync(s => s.Id == sessionId);
+            if (session == null)
+            {
+                return NotFound();
+            }
+
+            var classId = session.ClassSectionId;
+
+            var isSecretary = await _context.ClassEnrollments.AnyAsync(e => e.ClassSectionId == classId && e.StudentId == userId && e.IsSecretary);
+            if (!isSecretary)
+            {
+                return Forbid();
+            }
+
+            var records = await _context.AttendanceRecords.Where(r => r.AttendanceSessionId == sessionId).ToListAsync();
+            _context.AttendanceRecords.RemoveRange(records);
+            _context.AttendanceSessions.Remove(session);
+            await _context.SaveChangesAsync();
+
+            var studentIds = await _context.ClassEnrollments.Where(e => e.ClassSectionId == classId).Select(e => e.StudentId).ToListAsync();
+            foreach (var studentId in studentIds)
+            {
+                await _warningStatusService.RecalculateAndSaveAsync(studentId, classId);
+            }
+
+            TempData["Success"] = "Folder removed.";
+            return RedirectToAction(nameof(ManageSessions), new { classId });
         }
 
         [HttpPost]

@@ -43,6 +43,11 @@
                         <div>@cls.Schedule</div>
                         <div class="card-professor">@cls.Professor?.FullName</div>
                         <a asp-controller="Student" asp-action="Attendance" asp-route-classId="@cls.Id">View attendance</a>
+                        <a asp-controller="Student" asp-action="ClassList" asp-route-classId="@cls.Id">Class list</a>
+                        @if (enrollment.IsSecretary)
+                        {
+                            <a asp-controller="Secretary" asp-action="ManageSessions" asp-route-classId="@cls.Id">Manage attendance</a>
+                        }
                         @if (statusMap != null && statusMap.TryGetValue(cls.Id, out var status))
                         {
                             <div class="card-status">Status: @status.StatusLabel</div>
