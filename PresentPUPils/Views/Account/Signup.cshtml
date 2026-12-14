@@ -21,15 +21,13 @@
 
     <main class="page">
 
-       
-
         <div class="signup-layout">
 
             <aside class="brand-panel">
 
                 <img class="brand-logo"
-     src="~/images/logo.png.png"
-     alt="Present PUPils Logo" />
+                     src="~/images/logo.png.png"
+                     alt="Present PUPils Logo" />
 
                 <div class="brand-name">
                     <h1>Present PUPils:</h1>
@@ -47,9 +45,9 @@
                     <div asp-validation-summary="All" class="validation-errors"></div>
 
                     <form id="signup-form"
-      asp-controller="Account"
-      asp-action="Signup"
-      method="post">
+                          asp-controller="Account"
+                          asp-action="Signup"
+                          method="post">
 
                         <div class="field">
                             <label for="last-name">Last Name</label>
@@ -81,7 +79,7 @@
                         </div>
 
                         <div class="field">
-                            <label for="webmail">PUP Webmail</label>
+                            <label for="webmail">Email Address</label>
                             <input
                                 id="webmail"
                                 name="webmail"
@@ -111,7 +109,7 @@
                                     required
                                 />
                             </div>
-                            
+
                         </div>
 
                         <div class="field-row">
