@@ -11,6 +11,8 @@ namespace PresentPUPils.ViewModels
 
         public List<AttendanceSessions> AttendanceSessions { get; set; } = new();
 
+        public Dictionary<string, AttendanceStatus> StudentStatuses { get; set; } = new();
+
         public string ProfessorName { get; set; } = string.Empty;
 
         public string SecretaryName { get; set; } = "Not assigned";

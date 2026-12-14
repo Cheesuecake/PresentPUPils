@@ -1,6 +1,6 @@
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using PresentPUPils.Models;
 
@@ -11,15 +11,21 @@ namespace PresentPUPils.Controllers
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly IEmailSender _emailSender;
+        private readonly IWebHostEnvironment _environment;
 
         public AccountController(
             SignInManager<ApplicationUser> signInManager,
             UserManager<ApplicationUser> userManager,
-            RoleManager<IdentityRole> roleManager)
+            RoleManager<IdentityRole> roleManager,
+            IEmailSender emailSender,
+            IWebHostEnvironment environment)
         {
             _signInManager = signInManager;
             _userManager = userManager;
             _roleManager = roleManager;
+            _emailSender = emailSender;
+            _environment = environment;
         }
 
         // LOGIN PAGE
@@ -39,16 +45,14 @@ namespace PresentPUPils.Controllers
                 return View(model);
             }
 
-            var user = await _userManager.FindByEmailAsync(model.Email);
-
+            var user = await _userManager.FindByEmailAsync(model.Email.Trim());
             if (user != null)
             {
                 var result = await _signInManager.PasswordSignInAsync(
                     user,
                     model.Password,
                     isPersistent: false,
-                    lockoutOnFailure: false
-                );
+                    lockoutOnFailure: false);
 
                 if (result.Succeeded)
                 {
@@ -69,18 +73,12 @@ namespace PresentPUPils.Controllers
                     }
 
                     await _signInManager.SignOutAsync();
-
-                    ModelState.AddModelError(
-                        "",
-                        "Your account does not have an assigned role."
-                    );
-
+                    ModelState.AddModelError("", "Your account does not have an assigned role.");
                     return View(model);
                 }
             }
 
             ModelState.AddModelError("", "Invalid email or password.");
-
             return View(model);
         }
 
@@ -111,11 +109,7 @@ namespace PresentPUPils.Controllers
                 string.IsNullOrWhiteSpace(role) ||
                 string.IsNullOrWhiteSpace(program))
             {
-                ModelState.AddModelError(
-                    "",
-                    "Please complete all required fields."
-                );
-
+                ModelState.AddModelError("", "Please complete all required fields.");
                 return View();
             }
 
@@ -125,28 +119,27 @@ namespace PresentPUPils.Controllers
                 return View();
             }
 
-            // GMAIL-ONLY EMAIL VALIDATION
+            // EMAIL VALIDATION (PUP Webmail or Gmail)
             string email = webmail.Trim().ToLowerInvariant();
 
             var emailValidator =
                 new System.ComponentModel.DataAnnotations.EmailAddressAttribute();
 
-            if (!emailValidator.IsValid(email) ||
-                !System.Text.RegularExpressions.Regex.IsMatch(
-                    email,
-                    @"^[a-zA-Z0-9._%+-]+@gmail\.com$"))
+            bool isAllowedDomain =
+                email.EndsWith("@iskolarngbayan.pup.edu.ph") ||
+                email.EndsWith("@gmail.com");
+
+            if (!emailValidator.IsValid(email) || !isAllowedDomain)
             {
                 ModelState.AddModelError(
                     "",
-                    "Please use a valid Gmail address."
+                    "Please use your PUP Webmail or a valid Gmail address."
                 );
-
                 return View();
             }
 
             // VALIDATE SELECTED ROLE
             string selectedRole = role.Trim().ToLower();
-
             if (selectedRole != "student" &&
                 selectedRole != "professor" &&
                 selectedRole != "secretary")
@@ -157,7 +150,6 @@ namespace PresentPUPils.Controllers
 
             // VALIDATE SELECTED PROGRAM
             string selectedProgram = program.Trim().ToLower();
-
             if (selectedProgram != "computer-science" &&
                 selectedProgram != "information-technology")
             {
@@ -167,14 +159,9 @@ namespace PresentPUPils.Controllers
 
             // CHECK EXISTING EMAIL
             var existingUser = await _userManager.FindByEmailAsync(email);
-
             if (existingUser != null)
             {
-                ModelState.AddModelError(
-                    "",
-                    "This email is already registered."
-                );
-
+                ModelState.AddModelError("", "This email is already registered.");
                 return View();
             }
 
@@ -191,44 +178,48 @@ namespace PresentPUPils.Controllers
                 Email = email,
                 FirstName = firstName.Trim(),
                 LastName = lastName.Trim(),
-                MiddleName = middleName?.Trim() ?? "",
+                MiddleName = middleName?.Trim() ?? string.Empty,
                 Program = selectedProgram,
                 EmailConfirmed = false
             };
 
             var result = await _userManager.CreateAsync(user, password);
-
-            if (result.Succeeded)
+            if (!result.Succeeded)
             {
-                var roleResult = await _userManager.AddToRoleAsync(
-                    user,
-                    roleName
-                );
-
-                if (!roleResult.Succeeded)
-                {
-                    await _userManager.DeleteAsync(user);
-
-                    foreach (var error in roleResult.Errors)
-                    {
-                        ModelState.AddModelError("", error.Description);
-                    }
-
-                    return View();
-                }
-
-                TempData["SignupName"] = user.FirstName;
-                TempData["SignupEmail"] = user.Email;
-
-                return RedirectToAction(nameof(ConfirmWebmail));
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError("", error.Description);
+                return View();
             }
 
-            foreach (var error in result.Errors)
+            if (!await _roleManager.RoleExistsAsync(roleName))
+                await _roleManager.CreateAsync(new IdentityRole(roleName));
+
+            var roleResult = await _userManager.AddToRoleAsync(user, roleName);
+            if (!roleResult.Succeeded)
             {
-                ModelState.AddModelError("", error.Description);
+                await _userManager.DeleteAsync(user);
+                foreach (var error in roleResult.Errors)
+                    ModelState.AddModelError("", error.Description);
+                return View();
             }
 
-            return View();
+            var confirmationToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var confirmLink = Url.Action(
+                nameof(ConfirmWebmail),
+                "Account",
+                new { email = user.Email, token = confirmationToken },
+                protocol: Request.Scheme);
+
+            await _emailSender.SendEmailAsync(
+                user.Email!,
+                "Confirm Your PUP Webmail - Present PUPils",
+                $"<p>Hello {user.FirstName},</p><p>Confirm your account here: <a href=\"{confirmLink}\">Verify Webmail</a></p>");
+
+            TempData["SignupName"] = user.FirstName;
+            TempData["SignupEmail"] = user.Email;
+            TempData["ConfirmationToken"] = confirmationToken;
+
+            return RedirectToAction(nameof(ConfirmWebmail), new { email = user.Email, token = confirmationToken });
         }
 
         // CONFIRM EMAIL PAGE
@@ -236,6 +227,40 @@ namespace PresentPUPils.Controllers
         public IActionResult ConfirmWebmail()
         {
             ViewBag.Name = TempData["SignupName"] ?? "User";
+            ViewBag.Email = TempData["SignupEmail"] as string;
+            ViewBag.Token = TempData["ConfirmationToken"] as string;
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmWebmail(string email, string token)
+        {
+            ViewBag.Email = email;
+            ViewBag.Token = token;
+
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(token))
+            {
+                ModelState.AddModelError("", "Email and confirmation token are required.");
+                return View();
+            }
+
+            var user = await _userManager.FindByEmailAsync(email.Trim());
+            if (user == null)
+            {
+                ModelState.AddModelError("", "Account not found.");
+                return View();
+            }
+
+            var result = await _userManager.ConfirmEmailAsync(user, token);
+            if (result.Succeeded)
+            {
+                TempData["SignupEmail"] = user.Email;
+                return RedirectToAction(nameof(AccountCreated), new { email = user.Email });
+            }
+
+            foreach (var error in result.Errors)
+                ModelState.AddModelError("", error.Description);
 
             return View();
         }
@@ -244,9 +269,7 @@ namespace PresentPUPils.Controllers
         [HttpGet]
         public IActionResult ForgotPassword()
         {
-            ViewBag.ShowSuccessModal =
-                TempData["ShowSuccessModal"] != null;
-
+            ViewBag.ShowSuccessModal = TempData["ShowSuccessModal"] != null;
             return View();
         }
 
@@ -257,11 +280,7 @@ namespace PresentPUPils.Controllers
         {
             if (string.IsNullOrWhiteSpace(email))
             {
-                ModelState.AddModelError(
-                    "Email",
-                    "Please enter your Email Address."
-                );
-
+                ModelState.AddModelError("Email", "Please enter your email address.");
                 return View();
             }
 
@@ -270,16 +289,9 @@ namespace PresentPUPils.Controllers
             var emailValidator =
                 new System.ComponentModel.DataAnnotations.EmailAddressAttribute();
 
-            if (!emailValidator.IsValid(email) ||
-                !System.Text.RegularExpressions.Regex.IsMatch(
-                    email,
-                    @"^[a-zA-Z0-9._%+-]+@gmail\.com$"))
+            if (!emailValidator.IsValid(email))
             {
-                ModelState.AddModelError(
-                    "Email",
-                    "Please enter a valid Gmail address."
-                );
-
+                ModelState.AddModelError("Email", "Please enter a valid email address.");
                 return View();
             }
 
@@ -288,23 +300,19 @@ namespace PresentPUPils.Controllers
             if (user != null)
             {
                 var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-
                 var resetLink = Url.Action(
-                    "ResetPassword",
+                    nameof(ResetPassword),
                     "Account",
-                    new
-                    {
-                        email = user.Email,
-                        token = token
-                    },
-                    protocol: Request.Scheme
-                );
+                    new { email = user.Email, token },
+                    protocol: Request.Scheme);
 
-                // TODO: Connect email service later.
+                await _emailSender.SendEmailAsync(
+                    user.Email!,
+                    "Reset Your Password - Present PUPils",
+                    $"<p>Hello {user.FirstName},</p><p>Reset your password using this link: <a href=\"{resetLink}\">Reset Password</a></p>");
             }
 
             TempData["ShowSuccessModal"] = true;
-
             return RedirectToAction(nameof(ForgotPassword));
         }
 
@@ -313,12 +321,42 @@ namespace PresentPUPils.Controllers
         public IActionResult ResetPassword(string? email, string? token)
         {
             if (string.IsNullOrWhiteSpace(email))
-            {
                 email = TempData["SignupEmail"] as string;
-            }
 
             ViewBag.Email = email;
             ViewBag.Token = token;
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(string email, string token, string newPassword, string confirmPassword)
+        {
+            ViewBag.Email = email;
+            ViewBag.Token = token;
+
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(token))
+            {
+                ModelState.AddModelError(string.Empty, "Invalid password reset request.");
+                return View();
+            }
+
+            if (newPassword != confirmPassword)
+            {
+                ModelState.AddModelError(string.Empty, "Passwords do not match.");
+                return View();
+            }
+
+            var user = await _userManager.FindByEmailAsync(email.Trim());
+            if (user == null)
+                return RedirectToAction(nameof(Login));
+
+            var result = await _userManager.ResetPasswordAsync(user, token, newPassword);
+            if (result.Succeeded)
+                return View("ResetPasswordSuccess");
+
+            foreach (var error in result.Errors)
+                ModelState.AddModelError(string.Empty, error.Description);
 
             return View();
         }
@@ -328,9 +366,7 @@ namespace PresentPUPils.Controllers
         public async Task<IActionResult> AccountCreated(string? email)
         {
             if (string.IsNullOrWhiteSpace(email))
-            {
                 email = TempData["SignupEmail"] as string;
-            }
 
             if (string.IsNullOrWhiteSpace(email))
             {
@@ -339,9 +375,7 @@ namespace PresentPUPils.Controllers
             }
 
             var user = await _userManager.FindByEmailAsync(email.Trim());
-
             ViewBag.Name = user?.FirstName ?? "User";
-
             return View();
         }
 
@@ -352,7 +386,6 @@ namespace PresentPUPils.Controllers
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-
             return RedirectToAction("Login");
         }
 
@@ -363,75 +396,107 @@ namespace PresentPUPils.Controllers
             return Content("Access denied.");
         }
 
-        // RESET PASSWORD PROCESS
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ResetPassword(
-            string email,
-            string token,
-            string newPassword,
-            string confirmPassword)
+        // SETTINGS PAGE
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> Settings()
         {
-            if (newPassword != confirmPassword)
-            {
-                ModelState.AddModelError(
-                    string.Empty,
-                    "Passwords do not match."
-                );
-
-                return View();
-            }
-
-            var user = await _userManager.FindByEmailAsync(email);
-
-            if (user == null)
-            {
-                return RedirectToAction(nameof(Login));
-            }
-
-            var result = await _userManager.ResetPasswordAsync(
-                user,
-                token,
-                newPassword
-            );
-
-            if (result.Succeeded)
-            {
-                return View("ResetPasswordSuccess");
-            }
-
-            foreach (var error in result.Errors)
-            {
-                ModelState.AddModelError(string.Empty, error.Description);
-            }
-
-            return View();
+            var user = await _userManager.GetUserAsync(User);
+            return View(user);
         }
 
         // EDIT ACCOUNT INFORMATION
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EditAccountInfo(
-            string firstName,
-            string lastName,
-            string? faculty,
-            string? section,
-            int? yearLevel)
+        public async Task<IActionResult> EditAccountInfo(string firstName, string lastName, string? faculty, string? section, int? yearLevel)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Challenge();
+
+            if (!string.IsNullOrWhiteSpace(firstName))
+                user.FirstName = firstName.Trim();
+            if (!string.IsNullOrWhiteSpace(lastName))
+                user.LastName = lastName.Trim();
+
+            user.Faculty = faculty?.Trim();
+            user.Section = section?.Trim();
+            user.YearLevel = yearLevel;
+
+            await _userManager.UpdateAsync(user);
+            TempData["Success"] = "Account information updated.";
+            return RedirectToAction(nameof(Settings));
+        }
+
+        // CHANGE PASSWORD
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(string currentPassword, string newPassword, string confirmPassword)
+        {
+            if (newPassword != confirmPassword)
+            {
+                TempData["PasswordError"] = "New passwords do not match.";
+                return RedirectToAction(nameof(Settings));
+            }
+
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Challenge();
+
+            var result = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+            if (result.Succeeded)
+            {
+                await _signInManager.RefreshSignInAsync(user);
+                TempData["Success"] = "Password changed successfully.";
+            }
+            else
+            {
+                TempData["PasswordError"] = string.Join(" ", result.Errors.Select(e => e.Description));
+            }
+
+            return RedirectToAction(nameof(Settings));
+        }
+
+        // CHANGE PROFILE PICTURE
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangeProfilePicture(IFormFile? profilePicture)
         {
             var user = await _userManager.GetUserAsync(User);
 
             if (user == null)
                 return Challenge();
 
-            user.FirstName = firstName.Trim();
-            user.LastName = lastName.Trim();
-            user.Faculty = faculty;
-            user.Section = section;
-            user.YearLevel = yearLevel;
+            if (profilePicture == null || profilePicture.Length == 0)
+            {
+                TempData["ProfileError"] = "Please select an image file.";
+                return RedirectToAction(nameof(Settings));
+            }
 
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+            var extension = Path.GetExtension(profilePicture.FileName).ToLowerInvariant();
+            if (!allowedExtensions.Contains(extension))
+            {
+                TempData["ProfileError"] = "Only JPG, PNG, or WEBP files are allowed.";
+                return RedirectToAction(nameof(Settings));
+            }
+
+            var uploadDir = Path.Combine(_environment.WebRootPath, "uploads", "profiles");
+            Directory.CreateDirectory(uploadDir);
+
+            var fileName = $"{user.Id}_{Guid.NewGuid()}{extension}";
+            var fullPath = Path.Combine(uploadDir, fileName);
+
+            await using (var stream = new FileStream(fullPath, FileMode.Create))
+            {
+                await profilePicture.CopyToAsync(stream);
+            }
+
+            user.ProfilePictureUrl = $"/uploads/profiles/{fileName}";
             await _userManager.UpdateAsync(user);
 
+            TempData["Success"] = "Profile picture updated.";
             return RedirectToAction(nameof(Settings));
         }
 
@@ -445,11 +510,7 @@ namespace PresentPUPils.Controllers
         {
             if (!confirmDelete)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    "Please confirm account deletion."
-                );
-
+                TempData["DeleteError"] = "Please confirm account deletion.";
                 return RedirectToAction(nameof(Settings));
             }
 
@@ -458,10 +519,7 @@ namespace PresentPUPils.Controllers
             if (user == null)
                 return Challenge();
 
-            var passwordValid =
-                await _userManager.CheckPasswordAsync(user, password);
-
-            if (!passwordValid)
+            if (!await _userManager.CheckPasswordAsync(user, password))
             {
                 TempData["DeleteError"] = "Incorrect password.";
                 return RedirectToAction(nameof(Settings));
@@ -471,16 +529,6 @@ namespace PresentPUPils.Controllers
             await _userManager.DeleteAsync(user);
 
             return RedirectToAction("Index", "Home");
-        }
-
-        // SETTINGS PAGE
-        [Authorize]
-        [HttpGet]
-        public async Task<IActionResult> Settings()
-        {
-            var user = await _userManager.GetUserAsync(User);
-
-            return View(user);
         }
     }
 }
