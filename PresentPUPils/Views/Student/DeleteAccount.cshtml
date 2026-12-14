@@ -1,0 +1,164 @@
+﻿@{
+    ViewData["Title"] = "Deletion of Account";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>@ViewData["Title"]</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Coustard&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet" />
+
+    <link rel="stylesheet"
+          href="~/css/delete-account.css"
+          asp-append-version="true" />
+</head>
+
+<body>
+
+    <main class="delete-page">
+
+        <section class="delete-panel">
+
+            <!-- HEADER -->
+            <header class="delete-heading">
+
+                <a asp-controller="Student"
+                   asp-action="AccountSettings"
+                   class="back-button"
+                   aria-label="Back to Account Settings">
+                    ×
+                </a>
+
+                <h1>Deletion of Account</h1>
+
+            </header>
+
+            <!-- WARNING MESSAGE -->
+            <div class="warning-message">
+
+                <p>Deleting your profile is permanent.</p>
+
+                <p>
+                    Your main profile and everything else you've added
+                    will be permanently deleted.
+                </p>
+
+                <p>
+                    You won't be able to retrieve anything you've added.
+                </p>
+
+            </div>
+
+            <!-- CONFIRMATION -->
+            <section class="confirmation-box">
+
+                <h2>Do you really want to delete your account?</h2>
+
+                <label class="radio-option">
+                    <input type="radio"
+                           name="deleteChoice"
+                           value="yes" />
+                    <span>Yes</span>
+                </label>
+
+                <label class="radio-option">
+                    <input type="radio"
+                           name="deleteChoice"
+                           value="no"
+                           checked />
+                    <span>No</span>
+                </label>
+
+            </section>
+
+            <!-- PASSWORD CONFIRMATION -->
+            <div class="password-section">
+
+                <label for="confirmPassword">
+                    Enter your password to confirm:
+                </label>
+
+                <input type="password"
+                       id="confirmPassword"
+                       name="password"
+                       autocomplete="current-password"
+                       placeholder="" />
+
+            </div>
+
+            <!-- DELETE BUTTON -->
+            <button type="button"
+                    class="delete-button"
+                    id="deleteAccountButton">
+                Delete account
+            </button>
+
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // GET ELEMENTS WITH CORRECT TYPES
+
+            const deleteButton =
+                document.getElementById("deleteAccountButton");
+
+            const passwordInput =
+                document.getElementById("confirmPassword");
+
+            // CHECK REQUIRED ELEMENTS
+
+            if (
+                !(deleteButton instanceof HTMLButtonElement) ||
+                !(passwordInput instanceof HTMLInputElement)
+            ) {
+                console.error("Account deletion elements were not found.");
+                return;
+            }
+
+            // HANDLE DELETE BUTTON CLICK
+
+            deleteButton.addEventListener("click", function () {
+
+                const selectedChoice =
+                    document.querySelector<HTMLInputElement>(
+                        'input[name="deleteChoice"]:checked'
+                    );
+
+                const password = passwordInput.value;
+
+                // CHECK USER SELECTION
+
+                if (!selectedChoice || selectedChoice.value !== "yes") {
+                    alert("Please select Yes to confirm account deletion.");
+                    return;
+                }
+
+                // CHECK PASSWORD
+
+                if (!password.trim()) {
+                    alert("Please enter your password to continue.");
+                    return;
+                }
+
+                // BACKEND NOT YET CONNECTED
+
+                alert(
+                    "The account deletion feature is not connected to the backend yet."
+                );
+
+            });
+
+        });
+    </script>
+
+</body>
+</html>

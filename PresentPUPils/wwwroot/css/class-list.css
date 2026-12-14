@@ -1,263 +1,501 @@
 ﻿
+/* ==========================================
+   PRESENT PUPILS - STUDENT CLASS LIST
+   ========================================== */
+
+:root {
+    --brown-main: #795640;
+    --brown-dark: #593b30;
+    --brown-border: #3d2921;
+    --cream: #f1e3ca;
+    --cream-light: #f7edda;
+    --cream-dark: #dfc18b;
+    --gold: #e3bd55;
+    --ink: #28180f;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
 body {
     margin: 0;
     padding: 0;
-    background-color: #FFE39B;
-    overflow-x: hidden;
+    min-height: 100%;
 }
 
-.class-list-student {
-    width: 100%;
-    max-width: 1440px;
-    min-height: 1024px;
-    margin: 0 auto;
-    position: relative;
-    background-color: #fff;
-    font-size: 30px;
-    color: #fff;
-    font-family: 'Instrument Sans';
+body {
+    min-height: 100vh;
+    padding: 28px;
+    overflow-x: hidden;
+    font-family: "Instrument Sans", Arial, sans-serif;
+    background:
+        radial-gradient(circle, rgba(111, 72, 45, 0.16) 1px, transparent 1.5px),
+        linear-gradient(135deg, #f8e9c7, #e8c98e);
+    background-size: 6px 6px, cover;
+    color: var(--ink);
 }
+
+/* ==========================================
+   OUTER BROWN CONTAINER
+   ========================================== */
+
+.class-list-student {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    max-width: 1815px;
+    min-height: calc(100vh - 56px);
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--brown-border);
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--brown-main), var(--brown-dark));
+    box-shadow: 0 12px 30px rgba(54, 33, 20, 0.30);
+    font-size: 20px;
+    color: #fff7e9;
+}
+
+/* Brown dotted background */
 
 .bg {
     position: absolute;
-    top: -7px;
-    left: -78px;
-    width: 1844px;
-    height: 1037px;
-    flex-shrink: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
 }
 
 .background {
     position: absolute;
-    top: 7px;
-    left: 78px;
-    background-color: #ffe39b;
-    width: 1440px;
-    height: 1024px;
-}
-
-.image-1-icon {
-    position: absolute;
-    top: 0px;
-    left: 0px;
-    width: 1844px;
-    height: 1037px;
-    object-fit: cover;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
 }
 
 .bg-child {
     position: absolute;
-    top: 63px;
-    left: 128px;
-    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25) inset;
-    filter: blur(4px);
-    border-radius: 20px;
-    background: linear-gradient(180deg, rgba(136, 52, 52, 0.5) 10.98%, rgba(85, 33, 33, 0.5) 63.64%, rgba(16, 6, 6, 0.5));
-    border: 1px solid #000;
-    box-sizing: border-box;
-    width: 1343px;
-    height: 925px;
+    inset: 0;
+    width: 140%;
+    height: 100%;
+    border-radius: 13px;
+    background:
+        radial-gradient(
+            circle,
+            rgba(255, 225, 193, 0.22) 1px,
+            transparent 1.5px
+        ),
+        linear-gradient(135deg, #795640, #593b30);
+    background-size: 5px 5px, cover;
 }
+
+/* ==========================================
+   SEARCH BAR
+   ========================================== */
 
 .search {
     position: absolute;
-    top: 80px;
-    left: 400px;
-    width: 967px;
-    height: 70px;
-    flex-shrink: 0;
-    text-align: center;
+    top: 28px;
+    left: 26%;
+    width: calc(74% - 54px);
+    height: 60px;
+    z-index: 2;
     color: #6a6a6a;
-    font-family: Inter;
+    font-family: "Instrument Sans", Arial, sans-serif;
 }
 
 .search-child {
     position: absolute;
-    top: 0px;
-    left: 0px;
-    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25), 0px 4px 4px rgba(0, 0, 0, 0.25) inset;
-    border-radius: 20px;
-    background-color: #fff;
-    border: 1px solid #000;
-    box-sizing: border-box;
-    width: 967px;
-    height: 70px;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #34251b;
+    border-radius: 11px;
+    background: #fffdfa;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
 }
 
-.search2 {
-    position: absolute;
-    top: 18px;
-    left: 71.02px;
-    font-weight: 500;
-    display: inline-block;
-    width: 123.5px;
-    height: 34px;
+.search input {
+    position: absolute !important;
+    top: 0 !important;
+    left: 60px !important;
+    width: calc(100% - 85px) !important;
+    height: 100% !important;
+    padding: 0 10px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: "Instrument Sans", Arial, sans-serif;
+    font-size: 21px !important;
+    color: #3d332b;
+}
+
+.search input::placeholder {
+    color: #897d71;
 }
 
 .search-icon {
     position: absolute;
-    top: 19px;
-    left: 22.95px;
-    width: 48.1px;
-    height: 33px;
-    object-fit: cover;
+    top: 16px;
+    left: 20px;
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
 }
+
+/* ==========================================
+   LEFT SIDEBAR - CLASS INFORMATION
+   ========================================== */
 
 .course-blah3 {
     position: absolute;
-    top: 80px;
-    left: 88px;
-    width: 291px;
-    height: 412px;
-    flex-shrink: 0;
-    font-size: 40px;
+    top: 28px;
+    left: 28px;
+    width: 23%;
+    max-width: 390px;
+    height: 430px;
+    z-index: 2;
+    font-size: 20px;
+    color: #fff7e9;
 }
 
 .course-yearsection-time {
     position: absolute;
-    top: 0px;
-    left: 0px;
-    font-size: 48px;
-    font-weight: 600;
-    text-shadow: 1px 0 0 #000, 0 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000;
+    top: 10px;
+    left: 0;
+    width: 100%;
+    font-family: "Coustard", Georgia, serif;
+    font-size: clamp(27px, 2.1vw, 35px);
+    font-weight: 400;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    text-shadow: 1px 1px 1px rgba(37, 18, 10, 0.35);
 }
 
 .professor-name-secretary {
     position: absolute;
-    top: 188px;
-    left: 0px;
-    font-size: 24px;
-    display: inline-block;
+    top: 195px;
+    left: 0;
+    width: 100%;
+    height: auto;
+    font-size: 18px;
     font-weight: 500;
-    width: 225px;
-    height: 92px;
-    text-shadow: 0.5px 0 0 #000, 0 0.5px 0 #000, -0.5px 0 0 #000, 0 -0.5px 0 #000;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    color: #fff4e4;
+    text-shadow: 1px 1px 1px rgba(37, 18, 10, 0.3);
 }
+
+
 
 .class-code {
     position: absolute;
-    top: 265px;
-    left: 0px;
+    top: 270px;
+    left: 0;
+    width: 100%;
+    height: auto;
+    font-size: 25px;
     font-weight: 600;
-    display: inline-block;
-    width: 225px;
-    height: 92px;
-    text-shadow: 1px 0 0 #000, 0 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000;
+    text-shadow: 1px 1px 1px rgba(37, 18, 10, 0.3);
 }
 
 .h4td0g {
     position: absolute;
-    top: 320px;
-    left: 0px;
-    font-weight: 600;
-    color: #240c0c;
-    display: inline-block;
-    width: 225px;
-    height: 92px;
-    text-shadow: 1px 0 0 #000, 0 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000;
+    top: 299px;
+    left: 0;
+    width: 100%;
+    height: auto;
+    color: #170d08;
+    font-size: 27px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
 }
 
 .copy-code {
     position: absolute;
-    top: 370px;
-    left: 29px;
-    font-size: 16px;
-    display: inline-block;
+    top: 350px;
+    left: 30px;
+    width: auto;
+    height: auto;
+    font-size: 15px;
     font-weight: 500;
-    color: #55392c;
-    width: 89px;
-    height: 23px;
+    color: #f5dfbd;
+    cursor: pointer;
 }
 
 .file-icon {
     position: absolute;
-    top: 368px;
-    left: 0px;
-    width: 30px;
-    height: 25px;
-    object-fit: cover;
+    top: 308px;
+    left: 0;
+    width: 23px;
+    height: 23px;
+    object-fit: contain;
 }
+
+/* ==========================================
+   CLASS LIST MAIN PANEL
+   ========================================== */
 
 .files {
     position: absolute;
-    top: 177px;
-    left: 400px;
-    width: 968px;
-    height: 769px;
-    flex-shrink: 0;
-    color: #000;
+    top: 103px;
+    left: 26%;
+    width: calc(74% - 54px);
+    height: calc(100% - 130px);
+    min-height: 550px;
+    z-index: 2;
+    overflow: hidden;
+    border: 1px solid #4b392a;
+    border-radius: 11px;
+    background: linear-gradient(
+        180deg,
+        rgba(250, 241, 224, 0.97),
+        rgba(224, 199, 151, 0.98)
+    );
+    box-shadow: 0 3px 7px rgba(0, 0, 0, 0.16);
+    color: #24160f;
 }
 
 .files-child {
     position: absolute;
-    top: 0px;
-    left: 0px;
-    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25), 0px 4px 4px rgba(0, 0, 0, 0.25) inset;
-    border-radius: 20px;
-    background: linear-gradient(180deg, rgba(255, 254, 244, 0.7), rgba(255, 227, 155, 0.7) 86.54%);
-    border: 1px solid #000;
-    box-sizing: border-box;
-    width: 968px;
-    height: 769px;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 11px;
+    background: transparent;
+    box-shadow: none;
 }
 
-.class-list {
+/* ==========================================
+   CLASS LIST HEADING
+   ========================================== */
+
+.files .class-list {
     position: absolute;
-    top: 23px;
-    left: 23px;
-    font-weight: 600;
+    top: 20px;
+    left: 24px;
+    z-index: 2;
+    font-family: "Instrument Sans", Arial, sans-serif;
+    font-size: 23px;
+    font-weight: 700;
+    color: #24160f;
 }
+
+/* Horizontal divider */
+
+.files-item {
+    position: absolute;
+    top: 41px;
+    left: 165px;
+    width: calc(100% - 190px);
+    height: 2px;
+    border: none;
+    background: #28180f;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
+}
+
+/* ==========================================
+   STUDENT NAMES
+   ========================================== */
 
 .name-name-name {
     position: absolute;
     top: 68px;
-    left: 23px;
-    font-size: 24px;
-    line-height: 31px;
+    left: 24px;
+    width: calc(100% - 48px) !important;
+    height: calc(100% - 100px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    text-align: left !important;
+    font-family: "Instrument Sans", Arial, sans-serif;
+    font-size: 19px;
+    line-height: 1.65;
     font-weight: 500;
-    color: #4d0c0c;
-    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    color: #54251e;
+    text-shadow: none;
+    padding-right: 12px;
 }
 
+.name-name-name > div {
+    padding: 2px 0;
+    border-bottom: 1px solid rgba(91, 64, 39, 0.10);
+}
 
+.name-name-name > div:hover {
+    background: rgba(255, 255, 255, 0.28);
+}
 
-    .files-item {
-        position: absolute;
-        top: 40.5px;
-        left: 166.5px;
-        filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.25));
-        border-top: 3px solid #000;
-        box-sizing: border-box;
-        width: 785px;
-        height: 3px;
+/* Scrollbar */
+
+.name-name-name::-webkit-scrollbar {
+    width: 9px;
+}
+
+.name-name-name::-webkit-scrollbar-track {
+    background: rgba(107, 78, 48, 0.10);
+    border-radius: 10px;
+}
+
+.name-name-name::-webkit-scrollbar-thumb {
+    background: #a78962;
+    border-radius: 10px;
+}
+
+.name-name-name::-webkit-scrollbar-thumb:hover {
+    background: #806344;
+}
+
+/* ==========================================
+   HOME PAGE BUTTON
+   ========================================== */
+
+.assign {
+    position: absolute;
+    left: 10%;
+    bottom: 28px;
+    top: auto;
+    width: 130px;
+    height: 50px;
+    z-index: 2;
+    font-size: 16px;
+}
+
+.assign-child {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #370d0e;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #c92328, #8b1117);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+}
+
+.home-page {
+    position: absolute;
+    top: 15px;
+    left: 0;
+    width: 100%;
+    color: #fff2dc;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+@media (max-width: 1100px) {
+    body {
+        padding: 16px;
+    }
+
+    .class-list-student {
+        min-height: calc(100vh - 32px);
+    }
+
+    .course-blah3 {
+        left: 22px;
+        width: 24%;
+    }
+
+    .search,
+    .files {
+        left: 27%;
+        width: calc(73% - 35px);
     }
 
     .assign {
-        position: absolute;
-        top: 889px;
-        left: 166px;
-        width: 130px;
-        height: 50px;
-        flex-shrink: 0;
-        font-size: 20px;
+        left: 7%;
+    }
+}
+
+@media (max-width: 720px) {
+    body {
+        padding: 8px;
     }
 
-    .assign-child {
-        position: absolute;
-        top: 0px;
-        left: 0px;
-        box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25), 0px 4px 4px rgba(0, 0, 0, 0.25) inset;
-        border-radius: 20px;
-        background: linear-gradient(179.65deg, #d61c1c, #a61717 50%, #761111);
-        border: 1px solid #000;
-        box-sizing: border-box;
-        width: 130px;
-        height: 50px;
+    .class-list-student {
+        min-height: calc(100vh - 16px);
+        overflow: visible;
     }
 
-    .home-page {
-        position: absolute;
-        top: 13px;
-        left: 12px;
-        font-weight: 600;
+    .course-blah3 {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: auto;
+        max-width: none;
+        height: 350px;
+        margin: 22px;
     }
+
+    .search {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: auto;
+        margin: 0 18px 18px;
+    }
+
+    .files {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: auto;
+        height: 650px;
+        min-height: 500px;
+        margin: 0 18px 20px;
+    }
+
+    .assign {
+        position: relative;
+        top: auto;
+        left: auto;
+        bottom: auto;
+        margin: 20px auto;
+    }
+
+    .name-name-name {
+        font-size: 16px;
+    }
+}
+
+/* ==========================================
+   PRINT
+   ========================================== */
+
+@media print {
+    body {
+        padding: 0;
+        background: white;
+    }
+
+    .class-list-student {
+        min-height: auto;
+        max-width: none;
+        border: 1px solid #555;
+        box-shadow: none;
+    }
+
+    .search,
+    .assign {
+        display: none !important;
+    }
+
+    .files {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: 100%;
+        height: auto;
+        min-height: 500px;
+        margin-top: 20px;
+        box-shadow: none;
+    }
+}

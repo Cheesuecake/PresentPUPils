@@ -119,14 +119,26 @@ namespace PresentPUPils.Controllers
                 return View();
             }
 
-            string email = webmail.Trim().ToLower();
-            if (!email.EndsWith("@iskolarngbayan.pup.edu.ph"))
+            // EMAIL VALIDATION (PUP Webmail or Gmail)
+            string email = webmail.Trim().ToLowerInvariant();
+
+            var emailValidator =
+                new System.ComponentModel.DataAnnotations.EmailAddressAttribute();
+
+            bool isAllowedDomain =
+                email.EndsWith("@iskolarngbayan.pup.edu.ph") ||
+                email.EndsWith("@gmail.com");
+
+            if (!emailValidator.IsValid(email) || !isAllowedDomain)
             {
-                ModelState.AddModelError("", "Please use your PUP Webmail.");
+                ModelState.AddModelError(
+                    "",
+                    "Please use your PUP Webmail or a valid Gmail address."
+                );
                 return View();
             }
 
-            // Validate selected role
+            // VALIDATE SELECTED ROLE
             string selectedRole = role.Trim().ToLower();
             if (selectedRole != "student" &&
                 selectedRole != "professor" &&
@@ -136,7 +148,7 @@ namespace PresentPUPils.Controllers
                 return View();
             }
 
-            // Validate selected program
+            // VALIDATE SELECTED PROGRAM
             string selectedProgram = program.Trim().ToLower();
             if (selectedProgram != "computer-science" &&
                 selectedProgram != "information-technology")
@@ -145,6 +157,7 @@ namespace PresentPUPils.Controllers
                 return View();
             }
 
+            // CHECK EXISTING EMAIL
             var existingUser = await _userManager.FindByEmailAsync(email);
             if (existingUser != null)
             {
@@ -209,6 +222,7 @@ namespace PresentPUPils.Controllers
             return RedirectToAction(nameof(ConfirmWebmail), new { email = user.Email, token = confirmationToken });
         }
 
+        // CONFIRM EMAIL PAGE
         [HttpGet]
         public IActionResult ConfirmWebmail()
         {
@@ -266,11 +280,23 @@ namespace PresentPUPils.Controllers
         {
             if (string.IsNullOrWhiteSpace(email))
             {
-                ModelState.AddModelError("Email", "Please enter your PUP Webmail.");
+                ModelState.AddModelError("Email", "Please enter your email address.");
                 return View();
             }
 
-            var user = await _userManager.FindByEmailAsync(email.Trim());
+            email = email.Trim().ToLowerInvariant();
+
+            var emailValidator =
+                new System.ComponentModel.DataAnnotations.EmailAddressAttribute();
+
+            if (!emailValidator.IsValid(email))
+            {
+                ModelState.AddModelError("Email", "Please enter a valid email address.");
+                return View();
+            }
+
+            var user = await _userManager.FindByEmailAsync(email);
+
             if (user != null)
             {
                 var token = await _userManager.GeneratePasswordResetTokenAsync(user);
@@ -370,6 +396,7 @@ namespace PresentPUPils.Controllers
             return Content("Access denied.");
         }
 
+        // SETTINGS PAGE
         [Authorize]
         [HttpGet]
         public async Task<IActionResult> Settings()
@@ -378,6 +405,7 @@ namespace PresentPUPils.Controllers
             return View(user);
         }
 
+        // EDIT ACCOUNT INFORMATION
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -400,6 +428,7 @@ namespace PresentPUPils.Controllers
             return RedirectToAction(nameof(Settings));
         }
 
+        // CHANGE PASSWORD
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -428,13 +457,16 @@ namespace PresentPUPils.Controllers
             return RedirectToAction(nameof(Settings));
         }
 
+        // CHANGE PROFILE PICTURE
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangeProfilePicture(IFormFile? profilePicture)
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null) return Challenge();
+
+            if (user == null)
+                return Challenge();
 
             if (profilePicture == null || profilePicture.Length == 0)
             {
@@ -468,10 +500,13 @@ namespace PresentPUPils.Controllers
             return RedirectToAction(nameof(Settings));
         }
 
+        // DELETE ACCOUNT
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteAccount(string password, bool confirmDelete)
+        public async Task<IActionResult> DeleteAccount(
+            string password,
+            bool confirmDelete)
         {
             if (!confirmDelete)
             {
@@ -480,7 +515,9 @@ namespace PresentPUPils.Controllers
             }
 
             var user = await _userManager.GetUserAsync(User);
-            if (user == null) return Challenge();
+
+            if (user == null)
+                return Challenge();
 
             if (!await _userManager.CheckPasswordAsync(user, password))
             {
@@ -490,6 +527,7 @@ namespace PresentPUPils.Controllers
 
             await _signInManager.SignOutAsync();
             await _userManager.DeleteAsync(user);
+
             return RedirectToAction("Index", "Home");
         }
     }

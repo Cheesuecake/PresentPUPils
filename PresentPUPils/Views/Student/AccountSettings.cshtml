@@ -1,0 +1,121 @@
+﻿@{
+    ViewData["Title"] = "Account Settings";
+    Layout = null;
+
+    var fullName = ViewBag.FullName as string ?? "User";
+    var role = ViewBag.Role as string ?? "User";
+    var program = ViewBag.Program as string ?? "Not specified";
+    var profilePictureUrl = ViewBag.ProfilePictureUrl as string;
+    var accountController = ViewBag.AccountController as string ?? "Student";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>@ViewData["Title"]</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Coustard&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet" />
+
+    <link rel="stylesheet"
+          href="~/css/account-settings.css"
+          asp-append-version="true" />
+</head>
+
+<body>
+    <main class="account-settings-page">
+
+        <!-- PROFILE SECTION -->
+        <section class="profile-sidebar">
+
+            <div class="profile-picture">
+
+                @if (!string.IsNullOrWhiteSpace(profilePictureUrl))
+                {
+                    <img src="@profilePictureUrl"
+                         alt="Profile picture"
+                         id="profileImage" />
+                }
+                else
+                {
+                    <div class="default-avatar"></div>
+                }
+
+            </div>
+
+            <h1 class="profile-name">
+                @fullName
+            </h1>
+
+            <p class="profile-role">
+                @role
+            </p>
+
+            <p class="profile-program">
+                @program
+            </p>
+
+        </section>
+
+        <!-- ACCOUNT SETTINGS SECTION -->
+        <section class="settings-panel">
+
+            <div class="panel-heading">
+                <h2>Account Settings</h2>
+                <div class="heading-line"></div>
+            </div>
+
+            <nav class="settings-options">
+
+                <!-- CHANGE PROFILE PICTURE -->
+                <a class="settings-option"
+                   asp-controller="@accountController"
+                   asp-action="ChangeProfilePicture">
+
+                    <span class="option-icon">✎</span>
+                    <span class="option-label">Change profile picture</span>
+
+                </a>
+
+               
+                <!-- EDIT ACCOUNT INFORMATION -->
+                <a class="settings-option"
+                   asp-controller="@accountController"
+                   asp-action="EditAccountInformation">
+
+                    <span class="option-icon">▧</span>
+                    <span class="option-label">Edit account information</span>
+
+                </a>
+
+
+                <!-- DELETE ACCOUNT -->
+                <a class="settings-option"
+                   asp-controller="@accountController"
+                   asp-action="DeleteAccount">
+
+                    <span class="option-icon">✕</span>
+                    <span class="option-label">Deletion of Account</span>
+
+                </a>
+
+                <!-- BACK TO HOME -->
+                <a class="settings-option"
+                   asp-controller="@accountController"
+                   asp-action="Index">
+
+                    <span class="option-icon">⌂</span>
+                    <span class="option-label">Back to home page</span>
+
+                </a>
+
+            </nav>
+
+        </section>
+
+    </main>
+</body>
+</html>

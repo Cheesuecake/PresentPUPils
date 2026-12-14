@@ -15,21 +15,19 @@ document.addEventListener("DOMContentLoaded", function () {
         const password = document.getElementById("password").value;
         const confirmPassword = document.getElementById("confirm-password").value;
 
+        const email = document.getElementById("webmail").value.trim();
+
+        // CHECK IF EMAIL IS VALID
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            event.preventDefault();
+            alert("Please enter a valid Email Address.");
+            return;
+        }
+
         // CHECK IF PASSWORDS MATCH
         if (password !== confirmPassword) {
             event.preventDefault();
             alert("Passwords do not match!");
-            return;
-        }
-
-        // CHECK PUP WEBMAIL
-        const webmail = document.getElementById("webmail").value.trim().toLowerCase();
-
-        const pupDomain = "@iskolarngbayan.pup.edu.ph";
-
-        if (!webmail.endsWith(pupDomain)) {
-            event.preventDefault();
-            alert("Please use your PUP Webmail.");
             return;
         }
 

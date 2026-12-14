@@ -512,3 +512,77 @@ button,
     .class-card:hover {
         color: inherit;
     }
+
+
+/* =========================================
+   PROFESSOR SIDEBAR - MATCH STUDENT SIZING
+   ========================================= */
+
+/* Keep the profile avatar at its original 56px size */
+.sidebar .avatar {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
+}
+
+/* Profile text */
+.sidebar .profile strong {
+    font-size: 20px;
+}
+
+.sidebar .profile a {
+    font-size: 14px;
+}
+
+/* Sidebar action rows */
+.sidebar .class-actions button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 14px;
+}
+
+    /* Larger circular Add/Delete icons */
+    .sidebar .class-actions button .action-icon {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        min-height: 48px;
+        flex: 0 0 48px;
+        place-items: center;
+        border: 1px solid #6f6f6b;
+        border-radius: 50%;
+        background: linear-gradient(#e2e2dd, #aaa9a4);
+        box-shadow: inset 0 1px 1px #fff, 0 1px 2px rgba(0, 0, 0, 0.3);
+        color: #676762;
+        font-size: 38px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+        /* Larger, centered trash symbol */
+        .sidebar .class-actions button .action-icon.trash {
+            position: relative;
+        }
+
+            .sidebar .class-actions button .action-icon.trash::before {
+                width: 19px;
+                height: 22px;
+                border-radius: 0 0 3px 3px;
+                background: #686864;
+                content: "";
+            }
+
+            .sidebar .class-actions button .action-icon.trash::after {
+                position: absolute;
+                top: 10px;
+                width: 24px;
+                height: 5px;
+                border-radius: 2px;
+                background: #686864;
+                content: "";
+            }
+
+

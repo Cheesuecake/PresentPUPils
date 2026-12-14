@@ -1,5 +1,6 @@
-﻿@{
-    ViewData["Title"] = "Confirm Webmail";
+﻿
+@{
+    ViewData["Title"] = "Confirm Email";
     Layout = null;
 }
 
@@ -10,7 +11,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Confirm Webmail - PresentPUPils</title>
+    <title>Confirm Email - PresentPUPils</title>
 
     <link rel="stylesheet"
           href="~/css/confirm-webmail.css"
@@ -25,7 +26,7 @@
 
             <header class="brand">
 
-                <img src="@Url.Content("~/images/logo.png.png")"
+                <img src="~/images/logo.png.png"
                      alt="PresentPUPils Logo"
                      class="brand-logo" />
 
@@ -39,7 +40,7 @@
             <div class="verification-content">
 
                 <div class="title-column">
-                    <h1>Confirm your<br />Webmail Address</h1>
+                    <h1>Confirm your<br />Email Address</h1>
                 </div>
 
                 <div class="form-column">
@@ -47,7 +48,7 @@
                     <h2>HELLO, @ViewBag.Name!</h2>
 
                     <p>
-                        Please enter the confirmation code sent to your PUP Webmail.
+                        Please enter the confirmation code sent to your Email Address.
                     </p>
 
                     <form class="verification-form" id="verificationForm">
