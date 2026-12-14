@@ -53,7 +53,7 @@ namespace PresentPUPils.Controllers
             return View(await query.ToListAsync());
         }
 
-        public async Task<IActionResult> ClassDetails(int id)
+        public async Task<IActionResult> ClassDetails(int id, string? search)
         {
             var userId = _userManager.GetUserId(User);
             if (string.IsNullOrEmpty(userId))
@@ -69,6 +69,21 @@ namespace PresentPUPils.Controllers
                 return NotFound();
             }
 
+            var enrollmentsQuery = _context.ClassEnrollments
+                .Include(e => e.Student)
+                .Where(e => e.ClassSectionId == id);
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim();
+                enrollmentsQuery = enrollmentsQuery.Where(e =>
+                    e.Student != null && (
+                        e.Student.FirstName.Contains(term) ||
+                        e.Student.LastName.Contains(term) ||
+                        (e.Student.Email != null && e.Student.Email.Contains(term)) ||
+                        (e.Student.Section != null && e.Student.Section.Contains(term))));
+            }
+
             var enrollments = await _context.ClassEnrollments.Include(e => e.Student).Where(e => e.ClassSectionId == id).OrderBy(e => e.Student!.LastName).ToListAsync();
 
             var statuses = await _context.AttendanceStatuses.Where(s => s.ClassSectionId == id).ToDictionaryAsync(s => s.StudentId);
@@ -78,6 +93,7 @@ namespace PresentPUPils.Controllers
             ViewBag.ClassSection = classSection;
             ViewBag.Statuses = statuses;
             ViewBag.Sessions = sessions;
+            ViewBag.SearchQuery = search;
 
             return View(enrollments);
         }
@@ -497,11 +513,19 @@ Schedule = schedule.Trim(),
                 return RedirectToAction(nameof(AttendanceFolder), new { classCode = classSection.ClassCode });
             }
 
+            var outgoingSecretaryIds = enrollments
+                .Where(e => e.IsSecretary && e.StudentId != studentId)
+                .Select(e => e.StudentId)
+                .Distinct()
+                .ToList();
+
             // Clear previous secretary flag for this class and assign the selected student
             foreach (var item in enrollments)
             {
                 item.IsSecretary = (item.StudentId == studentId);
             }
+
+            await _context.SaveChangesAsync();
 
             var studentUser = await _userManager.FindByIdAsync(studentId);
             if (studentUser != null && !await _userManager.IsInRoleAsync(studentUser, "Secretary"))
@@ -509,7 +533,21 @@ Schedule = schedule.Trim(),
                 await _userManager.AddToRoleAsync(studentUser, "Secretary");
             }
 
-            await _context.SaveChangesAsync();
+            foreach (var oldSecId in outgoingSecretaryIds)
+            {
+                bool stillSecretaryElsewhere = await _context.ClassEnrollments
+                    .AnyAsync(e => e.StudentId == oldSecId && e.IsSecretary);
+
+                if (!stillSecretaryElsewhere)
+                {
+                    var oldSecUser = await _userManager.FindByIdAsync(oldSecId);
+                    if (oldSecUser != null && await _userManager.IsInRoleAsync(oldSecUser, "Secretary"))
+                    {
+                        await _userManager.RemoveFromRoleAsync(oldSecUser, "Secretary");
+                    }
+                }
+            }
+
             TempData["Success"] = "Class secretary assigned successfully.";
             return RedirectToAction(nameof(AttendanceFolder), new { classCode = classSection.ClassCode });
         }
