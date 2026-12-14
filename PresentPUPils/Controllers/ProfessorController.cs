@@ -1,7 +1,11 @@
+
 using PresentPUPils.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using System.IO;
 using Microsoft.EntityFrameworkCore;
 using PresentPUPils.Data;
 using PresentPUPils.Models;
@@ -37,6 +41,7 @@ namespace PresentPUPils.Controllers
 
             ViewBag.ProfessorName = user.FullName;
             ViewBag.AccountName = user.FullName;
+            ViewBag.ProfilePictureUrl = user.ProfilePictureUrl;
 
             var query = _context.ClassSections
                 .Where(c => c.ProfessorId == user.Id && !c.IsArchived);
@@ -53,6 +58,137 @@ namespace PresentPUPils.Controllers
             return View(await query.ToListAsync());
         }
 
+        // PROFESSOR ACCOUNT SETTINGS
+        [HttpGet]
+        public async Task<IActionResult> AccountSettings()
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+            {
+                return Challenge();
+            }
+
+            ViewBag.FullName = user.FullName;
+            ViewBag.Role = "Professor";
+            ViewBag.Program = user.Program ?? "Not specified";
+            ViewBag.ProfilePictureUrl = user.ProfilePictureUrl;
+            ViewBag.AccountController = "Professor";
+
+            return View("~/Views/Student/AccountSettings.cshtml");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditAccountInformation()
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+            {
+                return Challenge();
+            }
+
+            ViewBag.FullName = user.FullName;
+            ViewBag.Email = user.Email;
+            ViewBag.Role = "Professor";
+            ViewBag.Program = user.Program ?? "";
+
+            return View("~/Views/Student/EditAccountInformation.cshtml");
+        }
+
+        // CHANGE PROFILE PICTURE - GET
+        [HttpGet]
+        public IActionResult ChangeProfilePicture()
+        {
+            ViewBag.AccountController = "Professor";
+            return View("~/Views/Student/ChangeProfilePicture.cshtml");
+        }
+
+        // CHANGE PROFILE PICTURE - POST
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangeProfilePicture(
+            IFormFile ProfilePicture,
+            [FromServices] IWebHostEnvironment environment)
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+            {
+                return Challenge();
+            }
+
+            if (ProfilePicture == null || ProfilePicture.Length == 0)
+            {
+                TempData["Error"] = "Please select a picture.";
+                return RedirectToAction(nameof(ChangeProfilePicture));
+            }
+
+            const long maxFileSize = 5 * 1024 * 1024;
+
+            if (ProfilePicture.Length > maxFileSize)
+            {
+                TempData["Error"] = "Image must not exceed 5 MB.";
+                return RedirectToAction(nameof(ChangeProfilePicture));
+            }
+
+            var extension = Path.GetExtension(ProfilePicture.FileName).ToLowerInvariant();
+
+            if (extension != ".jpg" && extension != ".jpeg" && extension != ".png")
+            {
+                TempData["Error"] = "Only JPG and PNG images are allowed.";
+                return RedirectToAction(nameof(ChangeProfilePicture));
+            }
+
+            var webRoot = environment.WebRootPath
+                ?? Path.Combine(environment.ContentRootPath, "wwwroot");
+
+            var uploadsFolder = Path.Combine(webRoot, "uploads", "profile-pictures");
+            Directory.CreateDirectory(uploadsFolder);
+
+            var fileName = $"{Guid.NewGuid()}{extension}";
+            var filePath = Path.Combine(uploadsFolder, fileName);
+
+            try
+            {
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await ProfilePicture.CopyToAsync(stream);
+                }
+
+                user.ProfilePictureUrl = $"/uploads/profile-pictures/{fileName}";
+
+                var result = await _userManager.UpdateAsync(user);
+
+                if (!result.Succeeded)
+                {
+                    System.IO.File.Delete(filePath);
+                    TempData["Error"] = "Unable to update your profile picture.";
+                    return RedirectToAction(nameof(ChangeProfilePicture));
+                }
+
+                TempData["Success"] = "Profile picture updated successfully!";
+                return RedirectToAction(nameof(AccountSettings));
+            }
+            catch
+            {
+                if (System.IO.File.Exists(filePath))
+                {
+                    System.IO.File.Delete(filePath);
+                }
+
+                TempData["Error"] = "Something went wrong while uploading your picture.";
+                return RedirectToAction(nameof(ChangeProfilePicture));
+            }
+        }
+
+        // DELETE ACCOUNT - GET (shared Student view)
+        [HttpGet]
+        public IActionResult DeleteAccount()
+        {
+            ViewBag.AccountController = "Professor";
+            return View("~/Views/Student/DeleteAccount.cshtml");
+        }
         public async Task<IActionResult> ClassDetails(int id)
         {
             var userId = _userManager.GetUserId(User);
@@ -69,11 +205,20 @@ namespace PresentPUPils.Controllers
                 return NotFound();
             }
 
-            var enrollments = await _context.ClassEnrollments.Include(e => e.Student).Where(e => e.ClassSectionId == id).OrderBy(e => e.Student!.LastName).ToListAsync();
+            var enrollments = await _context.ClassEnrollments
+                .Include(e => e.Student)
+                .Where(e => e.ClassSectionId == id)
+                .OrderBy(e => e.Student!.LastName)
+                .ToListAsync();
 
-            var statuses = await _context.AttendanceStatuses.Where(s => s.ClassSectionId == id).ToDictionaryAsync(s => s.StudentId);
+            var statuses = await _context.AttendanceStatuses
+                .Where(s => s.ClassSectionId == id)
+                .ToDictionaryAsync(s => s.StudentId);
 
-            var sessions = await _context.AttendanceSessions.Where(s => s.ClassSectionId == id).OrderByDescending(s => s.SessionDate).ToListAsync();
+            var sessions = await _context.AttendanceSessions
+                .Where(s => s.ClassSectionId == id)
+                .OrderByDescending(s => s.SessionDate)
+                .ToListAsync();
 
             ViewBag.ClassSection = classSection;
             ViewBag.Statuses = statuses;
@@ -90,16 +235,27 @@ namespace PresentPUPils.Controllers
                 return Challenge();
             }
 
-            var session = await _context.AttendanceSessions.Include(s => s.ClassSection).FirstOrDefaultAsync(s => s.Id == sessionId && s.ClassSection != null && s.ClassSection.ProfessorId == userId);
+            var session = await _context.AttendanceSessions
+                .Include(s => s.ClassSection)
+                .FirstOrDefaultAsync(s =>
+                    s.Id == sessionId &&
+                    s.ClassSection != null &&
+                    s.ClassSection.ProfessorId == userId);
 
             if (session == null)
             {
                 return NotFound();
             }
 
-            var enrollments = await _context.ClassEnrollments.Include(e => e.Student).Where(e => e.ClassSectionId == session.ClassSectionId).OrderBy(e => e.Student!.LastName).ToListAsync();
+            var enrollments = await _context.ClassEnrollments
+                .Include(e => e.Student)
+                .Where(e => e.ClassSectionId == session.ClassSectionId)
+                .OrderBy(e => e.Student!.LastName)
+                .ToListAsync();
 
-            var existingRecords = await _context.AttendanceRecords.Where(r => r.AttendanceSessionId == sessionId).ToDictionaryAsync(r => r.StudentId);
+            var existingRecords = await _context.AttendanceRecords
+                .Where(r => r.AttendanceSessionId == sessionId)
+                .ToDictionaryAsync(r => r.StudentId);
 
             ViewBag.Session = session;
             ViewBag.ClassSection = session.ClassSection;
@@ -150,7 +306,7 @@ namespace PresentPUPils.Controllers
                 Course = course?.Trim(),
                 YearLevel = yearLevel?.Trim(),
                 Section = section.Trim(),
-Schedule = schedule.Trim(),
+                Schedule = schedule.Trim(),
                 ClassCode = classCode,
                 ProfessorId = user.Id,
                 IsArchived = false
@@ -175,14 +331,17 @@ Schedule = schedule.Trim(),
                 return Challenge();
             }
 
-            var ownedClass = await _context.ClassSections.FirstOrDefaultAsync(c => c.Id == classId && c.ProfessorId == userId);
+            var ownedClass = await _context.ClassSections
+                .FirstOrDefaultAsync(c => c.Id == classId && c.ProfessorId == userId);
 
             if (ownedClass == null)
             {
                 return Forbid();
             }
 
-            var exists = await _context.AttendanceSessions.AnyAsync(s => s.ClassSectionId == classId && s.SessionDate.Date == sessionDate.Date);
+            var exists = await _context.AttendanceSessions
+                .AnyAsync(s => s.ClassSectionId == classId &&
+                               s.SessionDate.Date == sessionDate.Date);
 
             if (!exists)
             {
@@ -191,10 +350,12 @@ Schedule = schedule.Trim(),
                     ClassSectionId = classId,
                     SessionDate = sessionDate.Date
                 });
+
                 await _context.SaveChangesAsync();
             }
 
-            return RedirectToAction(nameof(AttendanceFolder), new { classCode = ownedClass.ClassCode });
+            return RedirectToAction(nameof(AttendanceFolder),
+                new { classCode = ownedClass.ClassCode });
         }
 
         [HttpPost]
@@ -207,7 +368,12 @@ Schedule = schedule.Trim(),
                 return Challenge();
             }
 
-            var session = await _context.AttendanceSessions.Include(s => s.ClassSection).FirstOrDefaultAsync(s => s.Id == sessionId && s.ClassSection != null && s.ClassSection.ProfessorId == userId);
+            var session = await _context.AttendanceSessions
+                .Include(s => s.ClassSection)
+                .FirstOrDefaultAsync(s =>
+                    s.Id == sessionId &&
+                    s.ClassSection != null &&
+                    s.ClassSection.ProfessorId == userId);
 
             if (session == null)
             {
@@ -216,15 +382,19 @@ Schedule = schedule.Trim(),
 
             int classId = session.ClassSectionId;
 
-            // Remove attendance records for this session first
-            var sessionRecords = await _context.AttendanceRecords.Where(r => r.AttendanceSessionId == sessionId).ToListAsync();
+            var sessionRecords = await _context.AttendanceRecords
+                .Where(r => r.AttendanceSessionId == sessionId)
+                .ToListAsync();
 
             _context.AttendanceRecords.RemoveRange(sessionRecords);
             _context.AttendanceSessions.Remove(session);
+
             await _context.SaveChangesAsync();
 
-            // Recalculate warning statuses for all enrolled students in this class
-            var studentIds = await _context.ClassEnrollments.Where(e => e.ClassSectionId == classId).Select(e => e.StudentId).ToListAsync();
+            var studentIds = await _context.ClassEnrollments
+                .Where(e => e.ClassSectionId == classId)
+                .Select(e => e.StudentId)
+                .ToListAsync();
 
             foreach (var studentId in studentIds)
             {
@@ -232,12 +402,15 @@ Schedule = schedule.Trim(),
             }
 
             TempData["Success"] = "Attendance folder deleted and warning statuses updated.";
+
             return RedirectToAction(nameof(ClassDetails), new { id = classId });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> MarkBulkAttendance(int sessionId, Dictionary<string, string> studentStatuses)
+        public async Task<IActionResult> MarkBulkAttendance(
+            int sessionId,
+            Dictionary<string, string> studentStatuses)
         {
             var userId = _userManager.GetUserId(User);
             if (string.IsNullOrEmpty(userId))
@@ -245,7 +418,12 @@ Schedule = schedule.Trim(),
                 return Challenge();
             }
 
-            var session = await _context.AttendanceSessions.Include(s => s.ClassSection).FirstOrDefaultAsync(s => s.Id == sessionId && s.ClassSection != null && s.ClassSection.ProfessorId == userId);
+            var session = await _context.AttendanceSessions
+                .Include(s => s.ClassSection)
+                .FirstOrDefaultAsync(s =>
+                    s.Id == sessionId &&
+                    s.ClassSection != null &&
+                    s.ClassSection.ProfessorId == userId);
 
             if (session == null)
             {
@@ -305,10 +483,13 @@ Schedule = schedule.Trim(),
 
             foreach (var studentId in updatedStudentIds)
             {
-                await _warningStatusService.RecalculateAndSaveAsync(studentId, session.ClassSectionId);
+                await _warningStatusService.RecalculateAndSaveAsync(
+                    studentId, session.ClassSectionId);
             }
 
-            TempData["Success"] = $"Saved attendance for {updatedStudentIds.Count} student(s).";
+            TempData["Success"] =
+                $"Saved attendance for {updatedStudentIds.Count} student(s).";
+
             return RedirectToAction(nameof(AttendanceRecord), new { sessionId });
         }
 
@@ -329,7 +510,6 @@ Schedule = schedule.Trim(),
                 return RedirectToAction("Index");
             }
 
-            // Only the professor who owns the class can archive it.
             var classToDelete = await _context.ClassSections
                 .FirstOrDefaultAsync(c =>
                     c.ClassCode == classCode &&
@@ -342,11 +522,11 @@ Schedule = schedule.Trim(),
                 return RedirectToAction("Index");
             }
 
-            // Soft delete: hide it from the dashboard without permanently removing records.
             classToDelete.IsArchived = true;
             await _context.SaveChangesAsync();
 
             TempData["ClassDeleted"] = true;
+
             return RedirectToAction("Index");
         }
 
@@ -389,10 +569,13 @@ Schedule = schedule.Trim(),
                     .OrderBy(s => s.LastName)
                     .ThenBy(s => s.FirstName)
                     .ToList(),
+
                 AttendanceSessions = classSection.AttendanceSessions
                     .OrderByDescending(s => s.SessionDate)
                     .ToList(),
+
                 ProfessorName = classSection.Professor?.FullName ?? user.FullName,
+
                 SecretaryName = classSection.Enrollments
                     .FirstOrDefault(e => e.IsSecretary)?.Student?.FullName ?? "Not assigned"
             };
@@ -407,7 +590,10 @@ Schedule = schedule.Trim(),
 
             var session = await _context.AttendanceSessions
                 .Include(s => s.ClassSection)
-                .FirstOrDefaultAsync(s => s.Id == sessionId && s.ClassSection != null && s.ClassSection.ProfessorId == userId);
+                .FirstOrDefaultAsync(s =>
+                    s.Id == sessionId &&
+                    s.ClassSection != null &&
+                    s.ClassSection.ProfessorId == userId);
 
             if (session == null)
             {
@@ -424,9 +610,11 @@ Schedule = schedule.Trim(),
 
             ViewBag.Session = session;
             ViewBag.ProfessorName = user?.FullName;
+
             ViewBag.Records = await _context.AttendanceRecords
                 .Where(r => r.AttendanceSessionId == sessionId)
                 .ToDictionaryAsync(r => r.StudentId);
+
             ViewBag.Statuses = await _context.AttendanceStatuses
                 .Where(s => s.ClassSectionId == session.ClassSectionId)
                 .ToDictionaryAsync(s => s.StudentId);
@@ -436,27 +624,43 @@ Schedule = schedule.Trim(),
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EditClass(int classId, string? course, string? yearSection, string? schedule)
+        public async Task<IActionResult> EditClass(
+            int classId,
+            string? course,
+            string? yearSection,
+            string? schedule)
         {
             var userId = _userManager.GetUserId(User);
 
             var classSection = await _context.ClassSections
-                .FirstOrDefaultAsync(c => c.Id == classId && c.ProfessorId == userId && !c.IsArchived);
+                .FirstOrDefaultAsync(c =>
+                    c.Id == classId &&
+                    c.ProfessorId == userId &&
+                    !c.IsArchived);
 
             if (classSection == null)
             {
                 return NotFound();
             }
 
-            var parts = (yearSection ?? "").Split('/', 2, StringSplitOptions.TrimEntries);
+            var parts = (yearSection ?? "").Split(
+                '/', 2, StringSplitOptions.TrimEntries);
+
             course = course?.Trim();
             schedule = schedule?.Trim();
 
-            if (string.IsNullOrEmpty(course) || string.IsNullOrEmpty(schedule) ||
-                parts.Length != 2 || parts[0].Length == 0 || parts[1].Length == 0 ||
-                course.Length > 100 || schedule.Length > 150 || parts[0].Length > 50 || parts[1].Length > 50)
+            if (string.IsNullOrEmpty(course) ||
+                string.IsNullOrEmpty(schedule) ||
+                parts.Length != 2 ||
+                parts[0].Length == 0 ||
+                parts[1].Length == 0 ||
+                course.Length > 100 ||
+                schedule.Length > 150 ||
+                parts[0].Length > 50 ||
+                parts[1].Length > 50)
             {
-                TempData["Error"] = "Complete all fields. Write Year - Section like: 2nd Year / 1";
+                TempData["Error"] =
+                    "Complete all fields. Write Year - Section like: 2nd Year / 1";
             }
             else
             {
@@ -464,11 +668,15 @@ Schedule = schedule.Trim(),
                 classSection.YearLevel = parts[0];
                 classSection.Section = parts[1];
                 classSection.Schedule = schedule;
+
                 await _context.SaveChangesAsync();
+
                 TempData["Success"] = "Class information updated.";
             }
 
-            return RedirectToAction(nameof(AttendanceFolder), new { classCode = classSection.ClassCode });
+            return RedirectToAction(
+                nameof(AttendanceFolder),
+                new { classCode = classSection.ClassCode });
         }
 
         [HttpPost]
@@ -476,42 +684,56 @@ Schedule = schedule.Trim(),
         public async Task<IActionResult> AssignSecretary(int classId, string studentId)
         {
             var userId = _userManager.GetUserId(User);
+
             if (string.IsNullOrEmpty(userId))
             {
                 return Challenge();
             }
 
-            var classSection = await _context.ClassSections.FirstOrDefaultAsync(c => c.Id == classId && c.ProfessorId == userId);
+            var classSection = await _context.ClassSections
+                .FirstOrDefaultAsync(c => c.Id == classId && c.ProfessorId == userId);
 
             if (classSection == null)
             {
                 return Forbid();
             }
 
-            var enrollments = await _context.ClassEnrollments.Where(e => e.ClassSectionId == classId).ToListAsync();
+            var enrollments = await _context.ClassEnrollments
+                .Where(e => e.ClassSectionId == classId)
+                .ToListAsync();
 
-            var targetEnrollment = enrollments.FirstOrDefault(e => e.StudentId == studentId);
+            var targetEnrollment = enrollments
+                .FirstOrDefault(e => e.StudentId == studentId);
+
             if (targetEnrollment == null)
             {
                 TempData["Error"] = "Student is not enrolled in this class.";
-                return RedirectToAction(nameof(AttendanceFolder), new { classCode = classSection.ClassCode });
+
+                return RedirectToAction(
+                    nameof(AttendanceFolder),
+                    new { classCode = classSection.ClassCode });
             }
 
-            // Clear previous secretary flag for this class and assign the selected student
             foreach (var item in enrollments)
             {
                 item.IsSecretary = (item.StudentId == studentId);
             }
 
             var studentUser = await _userManager.FindByIdAsync(studentId);
-            if (studentUser != null && !await _userManager.IsInRoleAsync(studentUser, "Secretary"))
+
+            if (studentUser != null &&
+                !await _userManager.IsInRoleAsync(studentUser, "Secretary"))
             {
                 await _userManager.AddToRoleAsync(studentUser, "Secretary");
             }
 
             await _context.SaveChangesAsync();
+
             TempData["Success"] = "Class secretary assigned successfully.";
-            return RedirectToAction(nameof(AttendanceFolder), new { classCode = classSection.ClassCode });
+
+            return RedirectToAction(
+                nameof(AttendanceFolder),
+                new { classCode = classSection.ClassCode });
         }
 
         [HttpPost]
@@ -519,25 +741,33 @@ Schedule = schedule.Trim(),
         public async Task<IActionResult> RemoveStudent(int classId, string studentId)
         {
             var userId = _userManager.GetUserId(User);
+
             if (string.IsNullOrEmpty(userId))
             {
                 return Challenge();
             }
 
-            var ownedClass = await _context.ClassSections.FirstOrDefaultAsync(c => c.Id == classId && c.ProfessorId == userId);
+            var ownedClass = await _context.ClassSections
+                .FirstOrDefaultAsync(c => c.Id == classId && c.ProfessorId == userId);
 
             if (ownedClass == null)
             {
                 return Forbid();
             }
 
-            var enrollment = await _context.ClassEnrollments.FirstOrDefaultAsync(e => e.ClassSectionId == classId && e.StudentId == studentId);
+            var enrollment = await _context.ClassEnrollments
+                .FirstOrDefaultAsync(e =>
+                    e.ClassSectionId == classId &&
+                    e.StudentId == studentId);
 
             if (enrollment != null)
             {
                 _context.ClassEnrollments.Remove(enrollment);
 
-                var status = await _context.AttendanceStatuses.FirstOrDefaultAsync(s => s.ClassSectionId == classId && s.StudentId == studentId);
+                var status = await _context.AttendanceStatuses
+                    .FirstOrDefaultAsync(s =>
+                        s.ClassSectionId == classId &&
+                        s.StudentId == studentId);
 
                 if (status != null)
                 {
@@ -545,12 +775,13 @@ Schedule = schedule.Trim(),
                 }
 
                 await _context.SaveChangesAsync();
+
                 TempData["Success"] = "Student removed from the class.";
             }
 
-            return RedirectToAction(nameof(AttendanceFolder), new { classCode = ownedClass.ClassCode });
-
+            return RedirectToAction(
+                nameof(AttendanceFolder),
+                new { classCode = ownedClass.ClassCode });
         }
     }
 }
-

@@ -1,4 +1,10 @@
+
+using System;
+using System.IO;
+using System.Linq;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +34,7 @@ namespace PresentPUPils.Controllers
         public async Task<IActionResult> Index(string? search)
         {
             var user = await _userManager.GetUserAsync(User);
+
             if (user == null)
             {
                 return Challenge();
@@ -38,16 +45,20 @@ namespace PresentPUPils.Controllers
             var query = _context.ClassEnrollments
                 .Include(e => e.ClassSection)
                     .ThenInclude(c => c!.Professor)
-                .Where(e => e.StudentId == userId && e.ClassSection != null && !e.ClassSection.IsArchived);
+                .Where(e => e.StudentId == userId &&
+                            e.ClassSection != null &&
+                            !e.ClassSection.IsArchived);
 
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var term = search.Trim();
+
                 query = query.Where(e =>
                     e.ClassSection!.SubjectName.Contains(term) ||
                     e.ClassSection.Section.Contains(term) ||
                     e.ClassSection.ClassCode.Contains(term) ||
-                    (e.ClassSection.Course != null && e.ClassSection.Course.Contains(term)));
+                    (e.ClassSection.Course != null &&
+                     e.ClassSection.Course.Contains(term)));
             }
 
             var enrollments = await query.ToListAsync();
@@ -59,6 +70,8 @@ namespace PresentPUPils.Controllers
             ViewBag.StatusMap = statusMap;
             ViewBag.FirstName = user.FirstName;
             ViewBag.FullName = user.FullName;
+            ViewBag.ProfilePictureUrl = user.ProfilePictureUrl;
+
             return View("StudentPage", enrollments);
         }
 
@@ -67,6 +80,7 @@ namespace PresentPUPils.Controllers
         public async Task<IActionResult> JoinClass(string classCode)
         {
             var userId = _userManager.GetUserId(User);
+
             if (string.IsNullOrEmpty(userId))
             {
                 return Challenge();
@@ -79,8 +93,10 @@ namespace PresentPUPils.Controllers
             }
 
             var normalizedCode = classCode.Trim();
+
             var classSection = await _context.ClassSections
-                .FirstOrDefaultAsync(c => c.ClassCode == normalizedCode && !c.IsArchived);
+                .FirstOrDefaultAsync(c =>
+                    c.ClassCode == normalizedCode && !c.IsArchived);
 
             if (classSection == null)
             {
@@ -89,7 +105,9 @@ namespace PresentPUPils.Controllers
             }
 
             var alreadyEnrolled = await _context.ClassEnrollments
-                .AnyAsync(e => e.ClassSectionId == classSection.Id && e.StudentId == userId);
+                .AnyAsync(e =>
+                    e.ClassSectionId == classSection.Id &&
+                    e.StudentId == userId);
 
             if (alreadyEnrolled)
             {
@@ -105,9 +123,13 @@ namespace PresentPUPils.Controllers
             });
 
             await _context.SaveChangesAsync();
-            await _warningStatusService.RecalculateAndSaveAsync(userId, classSection.Id);
 
-            TempData["Success"] = $"Successfully joined {classSection.SubjectName} ({classSection.Section}).";
+            await _warningStatusService.RecalculateAndSaveAsync(
+                userId, classSection.Id);
+
+            TempData["Success"] =
+                $"Successfully joined {classSection.SubjectName} ({classSection.Section}).";
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -116,20 +138,25 @@ namespace PresentPUPils.Controllers
         public async Task<IActionResult> UnenrollClass(int classId)
         {
             var userId = _userManager.GetUserId(User);
+
             if (string.IsNullOrEmpty(userId))
             {
                 return Challenge();
             }
 
             var enrollment = await _context.ClassEnrollments
-                .FirstOrDefaultAsync(e => e.ClassSectionId == classId && e.StudentId == userId);
+                .FirstOrDefaultAsync(e =>
+                    e.ClassSectionId == classId &&
+                    e.StudentId == userId);
 
             if (enrollment != null)
             {
                 _context.ClassEnrollments.Remove(enrollment);
 
                 var status = await _context.AttendanceStatuses
-                    .FirstOrDefaultAsync(s => s.ClassSectionId == classId && s.StudentId == userId);
+                    .FirstOrDefaultAsync(s =>
+                        s.ClassSectionId == classId &&
+                        s.StudentId == userId);
 
                 if (status != null)
                 {
@@ -137,6 +164,7 @@ namespace PresentPUPils.Controllers
                 }
 
                 await _context.SaveChangesAsync();
+
                 TempData["Success"] = "You have unenrolled from the class.";
             }
 
@@ -146,6 +174,7 @@ namespace PresentPUPils.Controllers
         public async Task<IActionResult> Attendance(int classId)
         {
             var userId = _userManager.GetUserId(User);
+
             if (string.IsNullOrEmpty(userId))
             {
                 return Challenge();
@@ -154,7 +183,9 @@ namespace PresentPUPils.Controllers
             var enrollment = await _context.ClassEnrollments
                 .Include(e => e.ClassSection)
                     .ThenInclude(c => c!.Professor)
-                .FirstOrDefaultAsync(e => e.ClassSectionId == classId && e.StudentId == userId);
+                .FirstOrDefaultAsync(e =>
+                    e.ClassSectionId == classId &&
+                    e.StudentId == userId);
 
             if (enrollment == null || enrollment.ClassSection == null)
             {
@@ -169,7 +200,9 @@ namespace PresentPUPils.Controllers
                 .OrderByDescending(r => r.AttendanceSession!.SessionDate)
                 .ToListAsync();
 
-            var attendanceStatus = await _warningStatusService.RecalculateAndSaveAsync(userId, classId);
+            var attendanceStatus =
+                await _warningStatusService.RecalculateAndSaveAsync(
+                    userId, classId);
 
             ViewBag.ClassSection = enrollment.ClassSection;
             ViewBag.AttendanceStatus = attendanceStatus;
@@ -177,14 +210,23 @@ namespace PresentPUPils.Controllers
 
             var secretary = await _context.ClassEnrollments
                 .Include(e => e.Student)
-                .FirstOrDefaultAsync(e => e.ClassSectionId == classId && e.IsSecretary);
-            ViewBag.SecretaryName = secretary?.Student?.FullName ?? "Not assigned";
+                .FirstOrDefaultAsync(e =>
+                    e.ClassSectionId == classId && e.IsSecretary);
+
+            ViewBag.SecretaryName =
+                secretary?.Student?.FullName ?? "Not assigned";
 
             // Warning status as of each attendance date
             ViewBag.RunningStatus = records.ToDictionary(
                 r => r.Id,
-                r => _warningStatusService.Evaluate(userId, classId, records.Where(x =>
-                    x.AttendanceSession!.SessionDate <= r.AttendanceSession!.SessionDate)).StatusLabel);
+                r => _warningStatusService.Evaluate(
+                    userId,
+                    classId,
+                    records.Where(x =>
+                        x.AttendanceSession!.SessionDate <=
+                        r.AttendanceSession!.SessionDate)
+                ).StatusLabel
+            );
 
             return View("StudentClasses", records);
         }
@@ -196,7 +238,9 @@ namespace PresentPUPils.Controllers
             var enrollment = await _context.ClassEnrollments
                 .Include(e => e.ClassSection)
                     .ThenInclude(c => c!.Professor)
-                .FirstOrDefaultAsync(e => e.ClassSectionId == classId && e.StudentId == userId);
+                .FirstOrDefaultAsync(e =>
+                    e.ClassSectionId == classId &&
+                    e.StudentId == userId);
 
             if (enrollment == null || enrollment.ClassSection == null)
             {
@@ -224,6 +268,117 @@ namespace PresentPUPils.Controllers
         public IActionResult AccountSettings()
         {
             return View();
+        }
+
+        [HttpGet]
+        public IActionResult DeleteAccount()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public IActionResult EditAccountInformation()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public IActionResult ChangeProfilePicture()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangeProfilePicture(
+            IFormFile ProfilePicture,
+            [FromServices] IWebHostEnvironment environment)
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+            {
+                return Challenge();
+            }
+
+            if (ProfilePicture == null || ProfilePicture.Length == 0)
+            {
+                TempData["Error"] = "Please select a picture.";
+                return RedirectToAction(nameof(ChangeProfilePicture));
+            }
+
+            const long maxFileSize = 5 * 1024 * 1024;
+
+            if (ProfilePicture.Length > maxFileSize)
+            {
+                TempData["Error"] = "Image must not exceed 5 MB.";
+                return RedirectToAction(nameof(ChangeProfilePicture));
+            }
+
+            var extension =
+                Path.GetExtension(ProfilePicture.FileName).ToLowerInvariant();
+
+            if (extension != ".jpg" &&
+                extension != ".jpeg" &&
+                extension != ".png")
+            {
+                TempData["Error"] = "Only JPG and PNG images are allowed.";
+                return RedirectToAction(nameof(ChangeProfilePicture));
+            }
+
+            var webRoot = environment.WebRootPath
+                ?? Path.Combine(environment.ContentRootPath, "wwwroot");
+
+            var uploadsFolder = Path.Combine(
+                webRoot,
+                "uploads",
+                "profile-pictures"
+            );
+
+            Directory.CreateDirectory(uploadsFolder);
+
+            var fileName = $"{Guid.NewGuid()}{extension}";
+            var filePath = Path.Combine(uploadsFolder, fileName);
+
+            try
+            {
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await ProfilePicture.CopyToAsync(stream);
+                }
+
+                user.ProfilePictureUrl =
+                    $"/uploads/profile-pictures/{fileName}";
+
+                var result = await _userManager.UpdateAsync(user);
+
+                if (!result.Succeeded)
+                {
+                    System.IO.File.Delete(filePath);
+
+                    TempData["Error"] =
+                        "Unable to update your profile picture.";
+
+                    return RedirectToAction(nameof(ChangeProfilePicture));
+                }
+
+                TempData["Success"] =
+                    "Profile picture updated successfully!";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch
+            {
+                if (System.IO.File.Exists(filePath))
+                {
+                    System.IO.File.Delete(filePath);
+                }
+
+                TempData["Error"] =
+                    "Something went wrong while uploading your picture.";
+
+                return RedirectToAction(nameof(ChangeProfilePicture));
+            }
         }
 
         public IActionResult StudentClasses()

@@ -1,0 +1,136 @@
+﻿@{
+    ViewData["Title"] = "Edit Account Information";
+    Layout = null;
+
+    var fullName = ViewBag.FullName as string ?? "";
+    var email = ViewBag.Email as string ?? "";
+    var role = ViewBag.Role as string ?? "User";
+    var program = ViewBag.Program as string ?? "";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"]</title>
+
+    <link rel="stylesheet"
+          href="~/css/edit-account-information.css"
+          asp-append-version="true" />
+</head>
+
+<body>
+
+    <main class="edit-account-page">
+
+        <section class="edit-account-panel">
+
+            <header class="panel-header">
+
+                <div class="edit-icon">
+                    <span>✎</span>
+                </div>
+
+                <h1>Edit Account Information</h1>
+
+            </header>
+
+            <form id="accountInformationForm">
+
+                <div class="form-fields">
+
+                    <div class="field-group">
+                        <input type="text"
+                               name="FullName"
+                               value="@fullName"
+                               placeholder="Name" />
+                    </div>
+
+                    <div class="field-group">
+                        <input type="email"
+                               name="Email"
+                               value="@email"
+                               placeholder="Personal Email" />
+                    </div>
+
+                    <div class="field-group readonly-field">
+                        <input type="text"
+                               name="Role"
+                               value="@role"
+                               placeholder="Role"
+                               readonly />
+                    </div>
+
+                    <div class="field-group">
+                        <input type="text"
+                               name="Program"
+                               value="@program"
+                               placeholder="Program" />
+                    </div>
+
+                    <div class="field-group">
+                        <input type="text"
+                               name="YearSection"
+                               placeholder="Year - Section" />
+                    </div>
+
+                    <div class="field-group">
+                        <input type="password"
+                               name="NewPassword"
+                               placeholder="Change Password (optional)" />
+                    </div>
+
+                </div>
+
+                <div class="form-message" id="formMessage"></div>
+
+                <div class="form-actions">
+                    <button type="submit" class="save-button">
+                        Save changes
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // GET FORM ELEMENT
+            const accountForm =
+                document.getElementById("accountInformationForm");
+
+            const formMessage =
+                document.getElementById("formMessage");
+
+            // CHECK IF ELEMENTS EXIST
+            if (
+                !(accountForm instanceof HTMLFormElement) ||
+                !(formMessage instanceof HTMLElement)
+            ) {
+                console.error("Account information form elements were not found.");
+                return;
+            }
+
+            // HANDLE FORM SUBMISSION
+            accountForm.addEventListener("submit", function (event) {
+
+                event.preventDefault();
+
+                formMessage.textContent =
+                    "Backend saving is not connected yet.";
+
+                formMessage.classList.add("visible");
+
+            });
+
+        });
+    </script>
+
+</body>
+</html>

@@ -341,14 +341,27 @@
 
     <aside class="sidebar">
 
+       
         <div class="profile">
-            <div class="avatar" aria-hidden="true"></div>
+            <div class="avatar">
+                @if (!string.IsNullOrWhiteSpace(ViewBag.ProfilePictureUrl as string))
+                {
+                    <img src="@ViewBag.ProfilePictureUrl"
+                         alt="Professor profile picture"
+                         style="width:100%; height:100%; object-fit:cover; border-radius:50%; display:block;" />
+                }
+            </div>
 
             <div>
                 <strong>@ViewBag.AccountName</strong>
-                <a href="#">Account Settings</a>
+
+                <a asp-controller="Professor"
+                   asp-action="AccountSettings">
+                    Account Settings
+                </a>
             </div>
         </div>
+
 
         <div class="class-actions">
 
@@ -768,3 +781,5 @@
     <script src="~/js/delete-class.js" asp-append-version="true"></script>
 
 }
+
+
