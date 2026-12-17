@@ -1,12 +1,10 @@
-﻿
-@{
+﻿@{
     ViewData["Title"] = "Confirm Email";
     Layout = null;
 }
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,26 +19,25 @@
 <body>
 
     <main class="page">
-
         <section class="verification-card">
 
             <header class="brand">
-
                 <img src="~/images/logo.png.png"
                      alt="PresentPUPils Logo"
                      class="brand-logo" />
 
                 <div class="brand-copy">
                     <p class="brand-name">Present PUPils:</p>
-                    <p class="brand-description">Attendance Manager System</p>
+                    <p class="brand-description">
+                        Attendance Manager System
+                    </p>
                 </div>
-
             </header>
 
             <div class="verification-content">
 
                 <div class="title-column">
-                    <h1>Confirm your<br />Email Address</h1>
+                    <h1>Account<br />Created!</h1>
                 </div>
 
                 <div class="form-column">
@@ -48,68 +45,23 @@
                     <h2>HELLO, @ViewBag.Name!</h2>
 
                     <p>
-                        Please enter the confirmation code sent to your Email Address.
+                        Your account has been successfully created.
+                        You may proceed to the login page.
                     </p>
 
-                    <form class="verification-form" id="verificationForm">
-
-                        <label for="verificationCode">
-                            Verification Code
-                        </label>
-
-                        <input type="text"
-                               id="verificationCode"
-                               name="verificationCode"
-                               placeholder="Enter verification code"
-                               autocomplete="one-time-code"
-                               required />
-
-                        <button type="submit">
-                            CONFIRM
+                    <a asp-controller="Account"
+                       asp-action="Login"
+                       class="verification-form">
+                        <button type="button">
+                            PROCEED TO LOGIN
                         </button>
-
-                    </form>
+                    </a>
 
                 </div>
 
             </div>
-
         </section>
-
     </main>
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-
-            const verificationForm =
-                document.getElementById("verificationForm");
-
-            const verificationCode =
-                document.getElementById("verificationCode");
-
-            // Check that the required elements exist and have the correct types
-            if (
-                !(verificationForm instanceof HTMLFormElement) ||
-                !(verificationCode instanceof HTMLInputElement)
-            ) {
-                return;
-            }
-
-            verificationForm.addEventListener("submit", function (event) {
-
-                event.preventDefault();
-
-                if (verificationCode.value.trim() === "") {
-                    verificationCode.focus();
-                    return;
-                }
-
-                window.location.href = "/Account/ResetPassword";
-
-            });
-
-        });
-    </script>
 
 </body>
 </html>

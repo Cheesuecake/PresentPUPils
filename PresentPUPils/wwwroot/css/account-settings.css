@@ -23,9 +23,8 @@ body {
     display: grid;
     grid-template-columns: 36% 64%;
     overflow: hidden;
-    /* Yellow background with visible dots */
     background-color: #ffe5b0;
-    background-image: radial-gradient( rgba(139, 94, 45, 0.22) 1.2px, transparent 1.2px );
+    background-image: radial-gradient(rgba(139, 94, 45, 0.22) 1.2px, transparent 1.2px);
     background-size: 9px 9px;
 }
 
@@ -40,7 +39,7 @@ body {
     align-items: center;
     justify-content: center;
     text-align: center;
-    background: radial-gradient( rgba(255, 255, 255, 0.22) 1px, transparent 1px ), linear-gradient(145deg, #a58b7e, #b9a094);
+    background: radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px), linear-gradient(145deg, #a58b7e, #b9a094);
     background-size: 7px 7px, auto;
     border-right: 2px solid rgba(65, 42, 34, 0.35);
 }
@@ -105,7 +104,7 @@ body {
     justify-content: center;
     border: 2px solid #30100e;
     border-radius: 17px;
-    background: linear-gradient( 155deg, #762e2b 0%, #491714 57%, #200605 100% );
+    background: linear-gradient(155deg, #762e2b 0%, #491714 57%, #200605 100%);
     box-shadow: 0 5px 12px rgba(0, 0, 0, 0.30);
 }
 
@@ -185,11 +184,136 @@ body {
     text-align: center;
 }
 
+/* CHANGE PASSWORD SECTION */
+
+.change-password-section {
+    width: 100%;
+    margin-top: 65px;
+    padding-top: 30px;
+    border-top: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.password-heading {
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+    .password-heading h3 {
+        margin: 0 0 8px;
+        color: #fff;
+        font-family: "Coustard", Georgia, serif;
+        font-size: 27px;
+        font-weight: 500;
+        text-shadow: 2px 2px 3px #000;
+    }
+
+    .password-heading p {
+        margin: 0;
+        color: #f3e8df;
+        font-size: 14px;
+    }
+
+#changePasswordForm {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.password-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+    .password-field label {
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .password-field input {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 15px;
+        border: 1px solid #d9b9a9;
+        border-radius: 7px;
+        outline: none;
+        background: #fffaf5;
+        color: #30100e;
+        font-family: "Instrument Sans", Arial, sans-serif;
+        font-size: 15px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .password-field input:focus {
+            border-color: #ffe5b0;
+            box-shadow: 0 0 0 3px rgba(255, 229, 176, 0.25);
+        }
+
+        .password-field input::placeholder {
+            color: #96877e;
+        }
+
+.password-match-message {
+    min-height: 18px;
+    margin: -5px 0 15px;
+    color: #b9f3c7;
+    font-size: 13px;
+}
+
+    .password-match-message.error {
+        color: #ffb4a9;
+    }
+
+.change-password-button {
+    width: 100%;
+    min-height: 49px;
+    border: 1px solid #f3d5b5;
+    border-radius: 7px;
+    background: #ffe5b0;
+    color: #491714;
+    font-family: "Instrument Sans", Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+    .change-password-button:hover {
+        background: #f5d18e;
+        transform: translateY(-2px);
+    }
+
+/* PASSWORD FEEDBACK */
+
+.password-feedback {
+    max-width: 520px;
+    margin: 0 auto 20px;
+    padding: 12px 15px;
+    border-radius: 7px;
+    font-size: 14px;
+    text-align: center;
+}
+
+    .password-feedback.success {
+        border: 1px solid #8ac99b;
+        background: #e4f6e8;
+        color: #205c31;
+    }
+
+    .password-feedback.error {
+        border: 1px solid #e7a09a;
+        background: #ffe6e3;
+        color: #8b2118;
+    }
+
 /* RESPONSIVE */
 
 @media (max-width: 900px) {
     .account-settings-page {
         grid-template-columns: 1fr;
+        overflow: visible;
     }
 
     .profile-sidebar {
@@ -228,6 +352,10 @@ body {
     .settings-option {
         gap: 18px;
     }
+
+    .change-password-section {
+        margin-top: 45px;
+    }
 }
 
 @media (max-width: 480px) {
@@ -248,5 +376,13 @@ body {
         width: 50px;
         height: 50px;
         font-size: 28px;
+    }
+
+    .password-heading h3 {
+        font-size: 23px;
+    }
+
+    .password-heading p {
+        font-size: 13px;
     }
 }

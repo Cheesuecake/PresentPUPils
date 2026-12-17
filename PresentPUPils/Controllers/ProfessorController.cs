@@ -9,7 +9,7 @@ using PresentPUPils.Services;
 
 namespace PresentPUPils.Controllers
 {
-    [Authorize(Roles = "Professor")]
+    [Authorize(Roles = "Professor,Secretary")]
     public class ProfessorController : Controller
     {
         private readonly ApplicationDbContext _context;

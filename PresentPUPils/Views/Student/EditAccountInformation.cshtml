@@ -2,10 +2,14 @@
     ViewData["Title"] = "Edit Account Information";
     Layout = null;
 
-    var fullName = ViewBag.FullName as string ?? "";
-    var email = ViewBag.Email as string ?? "";
-    var role = ViewBag.Role as string ?? "User";
-    var program = ViewBag.Program as string ?? "";
+    var firstName = ViewBag.FirstName as string ?? "";
+    var lastName = ViewBag.LastName as string ?? "";
+    var faculty = ViewBag.Faculty as string ?? "";
+    var studentSection = ViewBag.Section as string ?? "";
+    var yearLevel = ViewBag.YearLevel?.ToString() ?? "";
+
+    var passwordSuccess = TempData["PasswordSuccess"] as string;
+    var passwordError = TempData["PasswordError"] as string;
 }
 
 <!DOCTYPE html>
@@ -22,66 +26,67 @@
 </head>
 
 <body>
-
     <main class="edit-account-page">
-
         <section class="edit-account-panel">
 
             <header class="panel-header">
-
                 <div class="edit-icon">
                     <span>✎</span>
                 </div>
-
                 <h1>Edit Account Information</h1>
-
             </header>
 
-            <form id="accountInformationForm">
+            <!-- EDIT ACCOUNT INFORMATION -->
+            <form id="accountInformationForm"
+                  asp-controller="Account"
+                  asp-action="EditAccountInfo"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="returnUrl"
+                       value="@Context.Request.Path" />
 
                 <div class="form-fields">
-
                     <div class="field-group">
                         <input type="text"
-                               name="FullName"
-                               value="@fullName"
-                               placeholder="Name" />
-                    </div>
-
-                    <div class="field-group">
-                        <input type="email"
-                               name="Email"
-                               value="@email"
-                               placeholder="Personal Email" />
-                    </div>
-
-                    <div class="field-group readonly-field">
-                        <input type="text"
-                               name="Role"
-                               value="@role"
-                               placeholder="Role"
-                               readonly />
+                               name="firstName"
+                               value="@firstName"
+                               placeholder="First Name"
+                               required />
                     </div>
 
                     <div class="field-group">
                         <input type="text"
-                               name="Program"
-                               value="@program"
-                               placeholder="Program" />
+                               name="lastName"
+                               value="@lastName"
+                               placeholder="Last Name"
+                               required />
                     </div>
 
                     <div class="field-group">
                         <input type="text"
-                               name="YearSection"
-                               placeholder="Year - Section" />
+                               name="faculty"
+                               value="@faculty"
+                               placeholder="Faculty" />
                     </div>
 
                     <div class="field-group">
-                        <input type="password"
-                               name="NewPassword"
-                               placeholder="Change Password (optional)" />
+                        <input type="text"
+                               name="section"
+                               value="@studentSection"
+                               placeholder="Section" />
                     </div>
 
+                    <div class="field-group">
+                        <input type="number"
+                               name="yearLevel"
+                               value="@yearLevel"
+                               placeholder="Year Level"
+                               min="1"
+                               max="6" />
+                    </div>
                 </div>
 
                 <div class="form-message" id="formMessage"></div>
@@ -91,46 +96,130 @@
                         Save changes
                     </button>
                 </div>
-
             </form>
 
-        </section>
+            <!-- CHANGE PASSWORD -->
+            <section class="change-password-section">
 
+                <header class="password-header">
+                    <h2>Change Password</h2>
+                    <p>Update your password to keep your account secure.</p>
+                </header>
+
+                @if (!string.IsNullOrWhiteSpace(passwordSuccess))
+                {
+                    <div class="password-feedback success" role="alert">
+                        @passwordSuccess
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(passwordError))
+                {
+                    <div class="password-feedback error" role="alert">
+                        @passwordError
+                    </div>
+                }
+
+                <form action="@Url.Action("ChangePassword", "Account")"
+                      method="post"
+                      id="changePasswordForm">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="returnUrl"
+                           value="@Context.Request.Path" />
+
+                    <div class="password-fields">
+
+                        <div class="field-group">
+                            <label for="currentPassword">Current Password</label>
+                            <input type="password"
+                                   id="currentPassword"
+                                   name="currentPassword"
+                                   placeholder="Enter current password"
+                                   autocomplete="current-password"
+                                   required />
+                        </div>
+
+                        <div class="field-group">
+                            <label for="newPassword">New Password</label>
+                            <input type="password"
+                                   id="newPassword"
+                                   name="newPassword"
+                                   placeholder="Enter new password"
+                                   autocomplete="new-password"
+                                   required />
+                        </div>
+
+                        <div class="field-group">
+                            <label for="confirmPassword">Confirm New Password</label>
+                            <input type="password"
+                                   id="confirmPassword"
+                                   name="confirmPassword"
+                                   placeholder="Confirm new password"
+                                   autocomplete="new-password"
+                                   required />
+                        </div>
+
+                    </div>
+
+                    <p id="passwordMatchMessage"
+                       class="password-match-message"></p>
+
+                    <div class="form-actions">
+                        <button type="submit" class="change-password-button">
+                            Change Password
+                        </button>
+                    </div>
+
+                </form>
+            </section>
+
+        </section>
     </main>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
+        (() => {
+            const passwordForm = document.getElementById("changePasswordForm");
+            const newPassword = document.getElementById("newPassword");
+            const confirmPassword = document.getElementById("confirmPassword");
+            const matchMessage = document.getElementById("passwordMatchMessage");
 
-            // GET FORM ELEMENT
-            const accountForm =
-                document.getElementById("accountInformationForm");
-
-            const formMessage =
-                document.getElementById("formMessage");
-
-            // CHECK IF ELEMENTS EXIST
             if (
-                !(accountForm instanceof HTMLFormElement) ||
-                !(formMessage instanceof HTMLElement)
+                passwordForm instanceof HTMLFormElement &&
+                newPassword instanceof HTMLInputElement &&
+                confirmPassword instanceof HTMLInputElement &&
+                matchMessage instanceof HTMLParagraphElement
             ) {
-                console.error("Account information form elements were not found.");
-                return;
+                passwordForm.addEventListener("submit", function (event) {
+                    if (newPassword.value !== confirmPassword.value) {
+                        event.preventDefault();
+
+                        matchMessage.textContent = "New passwords do not match.";
+                        matchMessage.classList.add("error");
+
+                        confirmPassword.focus();
+                    }
+                });
+
+                confirmPassword.addEventListener("input", function () {
+                    if (confirmPassword.value === "") {
+                        matchMessage.textContent = "";
+                        matchMessage.classList.remove("error");
+                        return;
+                    }
+
+                    if (newPassword.value === confirmPassword.value) {
+                        matchMessage.textContent = "Passwords match.";
+                        matchMessage.classList.remove("error");
+                    } else {
+                        matchMessage.textContent = "Passwords do not match.";
+                        matchMessage.classList.add("error");
+                    }
+                });
             }
-
-            // HANDLE FORM SUBMISSION
-            accountForm.addEventListener("submit", function (event) {
-
-                event.preventDefault();
-
-                formMessage.textContent =
-                    "Backend saving is not connected yet.";
-
-                formMessage.classList.add("visible");
-
-            });
-
-        });
+        })();
     </script>
-
 </body>
 </html>

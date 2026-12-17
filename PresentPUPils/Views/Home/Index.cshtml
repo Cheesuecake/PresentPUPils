@@ -2,9 +2,18 @@
     ViewData["Title"] = "Home";
 }
 
+@if (TempData["DeleteSuccess"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show m-3" role="alert">
+        Your account has been deleted.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
 @section Styles {
     <link rel="stylesheet" href="~/css/figma.css" asp-append-version="true" />
 }
+
 
 <!-- VIEW 1: MAIN SITE -->
 <main class="homepage" id="siteView">
@@ -130,8 +139,124 @@
     <section id="privacy" class="page privacy-page">
 
         <div class="privacy-card">
-            <h1>Privacy</h1>
-            <p>Enter your privacy information here.</p>
+
+            <h1>Privacy Policy</h1>
+
+            <section>
+                <h2>1. Introduction</h2>
+                <p>
+                    Present PUPils: Attendance Manager System respects your privacy.
+                    This policy explains what information we collect, how we use it,
+                    and your rights. By using our website, you agree to this policy.
+                </p>
+            </section>
+
+            <section>
+                <h2>2. Information We Collect</h2>
+                <ul>
+                    <li>Account information: Your name and Gmail address.</li>
+                    <li>Personal information: Full name, contact number, and program.</li>
+                    <li>Attendance data: Time-in/time-out records, dates, and attendance status.</li>
+                    <li>Technical data: IP address, browser type, device information, and log data.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>3. How We Use Your Information</h2>
+                <p>We use your information to:</p>
+                <ul>
+                    <li>Create and manage your account.</li>
+                    <li>Record and monitor attendance.</li>
+                    <li>Generate attendance reports for authorized administrators.</li>
+                    <li>Send notifications related to your account or attendance.</li>
+                    <li>Maintain security and prevent unauthorized access.</li>
+                    <li>Improve our website.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>4. Legal Basis and Consent</h2>
+                <p>
+                    We collect and process your personal information only with your
+                    consent or where necessary to provide the service. In compliance
+                    with the Data Privacy Act of 2012 (Republic Act No. 10173)
+                    of the Philippines, you have the right to withdraw consent at any time.
+                </p>
+            </section>
+
+            <section>
+                <h2>5. Sharing of Information</h2>
+                <p>
+                    We do not sell or rent your personal information.
+                    We may share it only with:
+                </p>
+                <ul>
+                    <li>Authorized administrators, teachers, or managers within Polytechnic University of the Philippines - Sta. Mesa, Manila.</li>
+                    <li>Service providers that help us run the website, such as hosting and database providers.</li>
+                    <li>Authorities, when required by law.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>6. Data Storage and Security</h2>
+                <p>
+                    We use reasonable measures to protect your data, such as encryption
+                    and passwords. However, no online system is 100% secure, and we
+                    cannot guarantee absolute security.
+                </p>
+            </section>
+
+            <section>
+                <h2>7. Data Retention</h2>
+                <p>
+                    We keep your information only as long as needed for attendance
+                    purposes or as required by law, after which it will be deleted
+                    or anonymized.
+                </p>
+            </section>
+
+            <section>
+                <h2>8. Your Rights</h2>
+                <p>Under the Data Privacy Act, you have the right to:</p>
+                <ul>
+                    <li>Be informed about how your data is used.</li>
+                    <li>Access your personal data.</li>
+                    <li>Correct inaccurate data.</li>
+                    <li>Request deletion or blocking of your data.</li>
+                    <li>Object to processing.</li>
+                    <li>File a complaint with the National Privacy Commission (NPC).</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>9. Cookies</h2>
+                <p>
+                    Our website may use cookies to keep you logged in and improve
+                    your experience. You can disable cookies in your browser settings,
+                    but some features may not work.
+                </p>
+            </section>
+
+            <section>
+                <h2>10. Changes to This Policy</h2>
+                <p>
+                    We may update this policy from time to time. Changes will be posted
+                    on this page with a new "Last updated" date.
+                </p>
+            </section>
+
+            <section>
+                <h2>11. Contact Us</h2>
+                <p>For questions or requests about your data, contact us at:</p>
+                <p>
+                    <strong>Present PUPils: Attendance Manager System</strong><br />
+                    Email:
+                    <a href="mailto:present.PUPils@gmail.com">
+                        present.PUPils@gmail.com
+                    </a>
+                </p>
+            </section>
+
         </div>
 
         <button class="page-arrow left-arrow" aria-label="Previous page">←</button>

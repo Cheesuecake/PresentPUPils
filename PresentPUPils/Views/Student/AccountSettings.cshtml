@@ -32,7 +32,6 @@
         <section class="profile-sidebar">
 
             <div class="profile-picture">
-
                 @if (!string.IsNullOrWhiteSpace(profilePictureUrl))
                 {
                     <img src="@profilePictureUrl"
@@ -43,20 +42,11 @@
                 {
                     <div class="default-avatar"></div>
                 }
-
             </div>
 
-            <h1 class="profile-name">
-                @fullName
-            </h1>
-
-            <p class="profile-role">
-                @role
-            </p>
-
-            <p class="profile-program">
-                @program
-            </p>
+            <h1 class="profile-name">@fullName</h1>
+            <p class="profile-role">@role</p>
+            <p class="profile-program">@program</p>
 
         </section>
 
@@ -80,7 +70,6 @@
 
                 </a>
 
-               
                 <!-- EDIT ACCOUNT INFORMATION -->
                 <a class="settings-option"
                    asp-controller="@accountController"
@@ -90,7 +79,6 @@
                     <span class="option-label">Edit account information</span>
 
                 </a>
-
 
                 <!-- DELETE ACCOUNT -->
                 <a class="settings-option"

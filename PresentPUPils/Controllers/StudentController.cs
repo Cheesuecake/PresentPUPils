@@ -20,15 +20,18 @@ namespace PresentPUPils.Controllers
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IWarningStatusService _warningStatusService;
+        private readonly SignInManager<ApplicationUser> _signInManager;
 
         public StudentController(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
-            IWarningStatusService warningStatusService)
+            IWarningStatusService warningStatusService,
+            SignInManager<ApplicationUser> signInManager)
         {
             _context = context;
             _userManager = userManager;
             _warningStatusService = warningStatusService;
+            _signInManager = signInManager;
         }
 
         public async Task<IActionResult> Index(string? search)
@@ -36,9 +39,7 @@ namespace PresentPUPils.Controllers
             var user = await _userManager.GetUserAsync(User);
 
             if (user == null)
-            {
                 return Challenge();
-            }
 
             var userId = user.Id;
 
@@ -82,9 +83,7 @@ namespace PresentPUPils.Controllers
             var userId = _userManager.GetUserId(User);
 
             if (string.IsNullOrEmpty(userId))
-            {
                 return Challenge();
-            }
 
             if (string.IsNullOrWhiteSpace(classCode))
             {
@@ -140,9 +139,7 @@ namespace PresentPUPils.Controllers
             var userId = _userManager.GetUserId(User);
 
             if (string.IsNullOrEmpty(userId))
-            {
                 return Challenge();
-            }
 
             var enrollment = await _context.ClassEnrollments
                 .FirstOrDefaultAsync(e =>
@@ -159,9 +156,7 @@ namespace PresentPUPils.Controllers
                         s.StudentId == userId);
 
                 if (status != null)
-                {
                     _context.AttendanceStatuses.Remove(status);
-                }
 
                 await _context.SaveChangesAsync();
 
@@ -176,9 +171,7 @@ namespace PresentPUPils.Controllers
             var userId = _userManager.GetUserId(User);
 
             if (string.IsNullOrEmpty(userId))
-            {
                 return Challenge();
-            }
 
             var enrollment = await _context.ClassEnrollments
                 .Include(e => e.ClassSection)
@@ -188,9 +181,7 @@ namespace PresentPUPils.Controllers
                     e.StudentId == userId);
 
             if (enrollment == null || enrollment.ClassSection == null)
-            {
                 return Forbid();
-            }
 
             var records = await _context.AttendanceRecords
                 .Include(r => r.AttendanceSession)
@@ -216,7 +207,6 @@ namespace PresentPUPils.Controllers
             ViewBag.SecretaryName =
                 secretary?.Student?.FullName ?? "Not assigned";
 
-            // Warning status as of each attendance date
             ViewBag.RunningStatus = records.ToDictionary(
                 r => r.Id,
                 r => _warningStatusService.Evaluate(
@@ -243,9 +233,7 @@ namespace PresentPUPils.Controllers
                     e.StudentId == userId);
 
             if (enrollment == null || enrollment.ClassSection == null)
-            {
                 return Forbid();
-            }
 
             var roster = await _context.ClassEnrollments
                 .Include(e => e.Student)
@@ -258,7 +246,7 @@ namespace PresentPUPils.Controllers
             return View("StudentClassList", roster);
         }
 
-        // ---- Page actions from master (UI pages) ----
+        // PAGE ACTIONS
 
         public IActionResult StudentPage()
         {
@@ -277,9 +265,87 @@ namespace PresentPUPils.Controllers
         }
 
         [HttpGet]
-        public IActionResult EditAccountInformation()
+        public async Task<IActionResult> EditAccountInformation()
         {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+                return Challenge();
+
+            ViewBag.FirstName = user.FirstName;
+            ViewBag.LastName = user.LastName;
+            ViewBag.Faculty = user.Faculty;
+            ViewBag.Section = user.Section;
+            ViewBag.YearLevel = user.YearLevel;
+
             return View();
+        }
+
+        // CHANGE PASSWORD
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(
+            string currentPassword,
+            string newPassword,
+            string confirmPassword)
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+                return Challenge();
+
+            // Validate empty inputs
+            if (string.IsNullOrWhiteSpace(currentPassword) ||
+                string.IsNullOrWhiteSpace(newPassword) ||
+                string.IsNullOrWhiteSpace(confirmPassword))
+            {
+                TempData["PasswordError"] =
+                    "Please complete all password fields.";
+
+                return RedirectToAction(nameof(EditAccountInformation));
+            }
+
+            // Verify current password first
+            var isCurrentPasswordCorrect =
+                await _userManager.CheckPasswordAsync(user, currentPassword);
+
+            if (!isCurrentPasswordCorrect)
+            {
+                TempData["PasswordError"] =
+                    "Current password is incorrect.";
+
+                return RedirectToAction(nameof(EditAccountInformation));
+            }
+
+            // Verify new password confirmation
+            if (newPassword != confirmPassword)
+            {
+                TempData["PasswordError"] =
+                    "New passwords do not match.";
+
+                return RedirectToAction(nameof(EditAccountInformation));
+            }
+
+            // Update password only after successful validation
+            var result = await _userManager.ChangePasswordAsync(
+                user,
+                currentPassword,
+                newPassword);
+
+            if (result.Succeeded)
+            {
+                await _signInManager.RefreshSignInAsync(user);
+
+                TempData["PasswordSuccess"] =
+                    "Password changed successfully.";
+            }
+            else
+            {
+                TempData["PasswordError"] =
+                    string.Join(" ", result.Errors.Select(e => e.Description));
+            }
+
+            return RedirectToAction(nameof(EditAccountInformation));
         }
 
         [HttpGet]
@@ -297,9 +363,7 @@ namespace PresentPUPils.Controllers
             var user = await _userManager.GetUserAsync(User);
 
             if (user == null)
-            {
                 return Challenge();
-            }
 
             if (ProfilePicture == null || ProfilePicture.Length == 0)
             {
@@ -332,8 +396,7 @@ namespace PresentPUPils.Controllers
             var uploadsFolder = Path.Combine(
                 webRoot,
                 "uploads",
-                "profile-pictures"
-            );
+                "profile-pictures");
 
             Directory.CreateDirectory(uploadsFolder);
 
@@ -370,9 +433,7 @@ namespace PresentPUPils.Controllers
             catch
             {
                 if (System.IO.File.Exists(filePath))
-                {
                     System.IO.File.Delete(filePath);
-                }
 
                 TempData["Error"] =
                     "Something went wrong while uploading your picture.";

@@ -1,6 +1,8 @@
 ﻿@{
     ViewData["Title"] = "Deletion of Account";
     Layout = null;
+
+    var accountController = ViewBag.AccountController as string ?? "Student";
 }
 
 <!DOCTYPE html>
@@ -28,7 +30,7 @@
             <!-- HEADER -->
             <header class="delete-heading">
 
-                <a asp-controller="Student"
+                <a asp-controller="@accountController"
                    asp-action="AccountSettings"
                    class="back-button"
                    aria-label="Back to Account Settings">
@@ -42,7 +44,11 @@
             <!-- WARNING MESSAGE -->
             <div class="warning-message">
 
-                <p>Deleting your profile is permanent.</p>
+                <h2>⚠ Are you sure you want to delete your account?</h2>
+
+                <p>
+                    <strong>Warning:</strong> Deleting your profile is permanent.
+                </p>
 
                 <p>
                     Your main profile and everything else you've added
@@ -55,49 +61,64 @@
 
             </div>
 
-            <!-- CONFIRMATION -->
-            <section class="confirmation-box">
+            <!-- ACCOUNT DELETION FORM -->
+            <form id="deleteAccountForm"
+                  asp-controller="Account"
+                  asp-action="DeleteAccount"
+                  method="post">
 
-                <h2>Do you really want to delete your account?</h2>
+                @Html.AntiForgeryToken()
 
-                <label class="radio-option">
-                    <input type="radio"
-                           name="deleteChoice"
-                           value="yes" />
-                    <span>Yes</span>
-                </label>
+                <input type="hidden"
+                       id="confirmDelete"
+                       name="confirmDelete"
+                       value="false" />
 
-                <label class="radio-option">
-                    <input type="radio"
-                           name="deleteChoice"
-                           value="no"
-                           checked />
-                    <span>No</span>
-                </label>
+                <!-- CONFIRMATION -->
+                <section class="confirmation-box">
 
-            </section>
+                    <h2>Do you really want to delete your account?</h2>
 
-            <!-- PASSWORD CONFIRMATION -->
-            <div class="password-section">
+                    <label class="radio-option">
+                        <input type="radio"
+                               name="deleteChoice"
+                               value="yes" />
+                        <span>Yes</span>
+                    </label>
 
-                <label for="confirmPassword">
-                    Enter your password to confirm:
-                </label>
+                    <label class="radio-option">
+                        <input type="radio"
+                               name="deleteChoice"
+                               value="no"
+                               checked />
+                        <span>No</span>
+                    </label>
 
-                <input type="password"
-                       id="confirmPassword"
-                       name="password"
-                       autocomplete="current-password"
-                       placeholder="" />
+                </section>
 
-            </div>
+                <!-- PASSWORD CONFIRMATION -->
+                <div class="password-section">
 
-            <!-- DELETE BUTTON -->
-            <button type="button"
-                    class="delete-button"
-                    id="deleteAccountButton">
-                Delete account
-            </button>
+                    <label for="confirmPassword">
+                        Enter your password to confirm:
+                    </label>
+
+                    <input type="password"
+                           id="confirmPassword"
+                           name="password"
+                           autocomplete="current-password"
+                           required />
+
+                </div>
+
+                <!-- DELETE BUTTON -->
+                <button type="submit"
+                        class="delete-button"
+                        id="deleteAccountButton">
+                    Delete account
+                </button>
+
+            </form>
 
         </section>
 
@@ -106,54 +127,47 @@
     <script>
         document.addEventListener("DOMContentLoaded", function () {
 
-            // GET ELEMENTS WITH CORRECT TYPES
+            const form = document.getElementById("deleteAccountForm");
+            const passwordInput = document.getElementById("confirmPassword");
+            const confirmDeleteInput = document.getElementById("confirmDelete");
 
-            const deleteButton =
-                document.getElementById("deleteAccountButton");
-
-            const passwordInput =
-                document.getElementById("confirmPassword");
-
-            // CHECK REQUIRED ELEMENTS
-
-            if (
-                !(deleteButton instanceof HTMLButtonElement) ||
-                !(passwordInput instanceof HTMLInputElement)
-            ) {
-                console.error("Account deletion elements were not found.");
+            if (!form || !passwordInput || !confirmDeleteInput) {
+                console.error("Account deletion form elements were not found.");
                 return;
             }
 
-            // HANDLE DELETE BUTTON CLICK
+            form.addEventListener("submit", function (event) {
 
-            deleteButton.addEventListener("click", function () {
+                const selectedChoice = document.querySelector(
+                    'input[name="deleteChoice"]:checked'
+                );
 
-                const selectedChoice =
-                    document.querySelector<HTMLInputElement>(
-                        'input[name="deleteChoice"]:checked'
-                    );
+                const password = Reflect.get(passwordInput, "value");
 
-                const password = passwordInput.value;
+                // REQUIRE YES CONFIRMATION
+                if (!selectedChoice ||
+                    Reflect.get(selectedChoice, "value") !== "yes") {
 
-                // CHECK USER SELECTION
-
-                if (!selectedChoice || selectedChoice.value !== "yes") {
+                    event.preventDefault();
                     alert("Please select Yes to confirm account deletion.");
                     return;
                 }
 
-                // CHECK PASSWORD
+                // REQUIRE PASSWORD
+                if (!password || !password.trim()) {
 
-                if (!password.trim()) {
+                    event.preventDefault();
                     alert("Please enter your password to continue.");
+
+                    if (typeof passwordInput.focus === "function") {
+                        passwordInput.focus();
+                    }
+
                     return;
                 }
 
-                // BACKEND NOT YET CONNECTED
-
-                alert(
-                    "The account deletion feature is not connected to the backend yet."
-                );
+                // CONFIRM DELETION FOR BACKEND
+                Reflect.set(confirmDeleteInput, "value", "true");
 
             });
 
