@@ -1,11 +1,9 @@
-﻿@{
+﻿@model PresentPUPils.Models.EditAccountInformationViewModel
+@{
     ViewData["Title"] = "Edit Account Information";
     Layout = null;
 
-    var fullName = ViewBag.FullName as string ?? "";
-    var email = ViewBag.Email as string ?? "";
     var role = ViewBag.Role as string ?? "User";
-    var program = ViewBag.Program as string ?? "";
 }
 
 <!DOCTYPE html>
@@ -37,54 +35,63 @@
 
             </header>
 
-            <form id="accountInformationForm">
+            <form id="accountInformationForm"
+                  asp-controller="Account"
+                  asp-action="EditAccountInfo"
+                  method="post">
 
                 <div class="form-fields">
 
                     <div class="field-group">
-                        <input type="text"
-                               name="FullName"
-                               value="@fullName"
-                               placeholder="Name" />
+                        <input asp-for="FirstName" placeholder="First Name" aria-label="First Name" autocomplete="given-name" required maxlength="100" />
                     </div>
 
                     <div class="field-group">
-                        <input type="email"
-                               name="Email"
-                               value="@email"
-                               placeholder="Personal Email" />
+                        <input asp-for="MiddleName" placeholder="Middle Name (optional)" aria-label="Middle Name" autocomplete="additional-name" maxlength="100" />
+                    </div>
+
+                    <div class="field-group">
+                        <input asp-for="LastName" placeholder="Last Name" aria-label="Last Name" autocomplete="family-name" required maxlength="100" />
+                    </div>
+
+                    <div class="field-group">
+                        <input asp-for="Email" type="email" placeholder="Personal Email" aria-label="Personal Email" autocomplete="email" required maxlength="256" />
                     </div>
 
                     <div class="field-group readonly-field">
-                        <input type="text"
-                               name="Role"
-                               value="@role"
-                               placeholder="Role"
-                               readonly />
+                        <input type="text" value="@role" placeholder="Role" aria-label="Role" readonly />
                     </div>
 
                     <div class="field-group">
-                        <input type="text"
-                               name="Program"
-                               value="@program"
-                               placeholder="Program" />
+                        <input asp-for="Program" placeholder="Program" aria-label="Program" maxlength="100" />
                     </div>
 
                     <div class="field-group">
-                        <input type="text"
-                               name="YearSection"
-                               placeholder="Year - Section" />
+                        <input asp-for="YearLevel" type="number" min="1" max="4" placeholder="Year Level (optional)" aria-label="Year Level" />
                     </div>
 
                     <div class="field-group">
-                        <input type="password"
-                               name="NewPassword"
-                               placeholder="Change Password (optional)" />
+                        <input asp-for="Section" placeholder="Section (optional)" aria-label="Section" maxlength="50" />
+                    </div>
+
+                    <div class="field-group">
+                        <input type="password" name="CurrentPassword" autocomplete="current-password"
+                               placeholder="Current Password (required for email or password changes)" aria-label="Current Password" />
+                    </div>
+
+                    <div class="field-group">
+                        <input type="password" name="NewPassword" autocomplete="new-password"
+                               placeholder="Change Password (optional)" aria-label="New Password" />
+                    </div>
+
+                    <div class="field-group">
+                        <input type="password" name="ConfirmPassword" autocomplete="new-password"
+                               placeholder="Confirm New Password" aria-label="Confirm New Password" />
                     </div>
 
                 </div>
 
-                <div class="form-message" id="formMessage"></div>
+                <div asp-validation-summary="All" class="form-message visible" role="alert"></div>
 
                 <div class="form-actions">
                     <button type="submit" class="save-button">
@@ -92,45 +99,17 @@
                     </button>
                 </div>
 
+                <p class="form-message visible">
+                    <a asp-controller="Account" asp-action="AccountSettings" style="color:inherit">Back to Account Settings</a>
+                </p>
+
             </form>
 
         </section>
 
     </main>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
 
-            // GET FORM ELEMENT
-            const accountForm =
-                document.getElementById("accountInformationForm");
-
-            const formMessage =
-                document.getElementById("formMessage");
-
-            // CHECK IF ELEMENTS EXIST
-            if (
-                !(accountForm instanceof HTMLFormElement) ||
-                !(formMessage instanceof HTMLElement)
-            ) {
-                console.error("Account information form elements were not found.");
-                return;
-            }
-
-            // HANDLE FORM SUBMISSION
-            accountForm.addEventListener("submit", function (event) {
-
-                event.preventDefault();
-
-                formMessage.textContent =
-                    "Backend saving is not connected yet.";
-
-                formMessage.classList.add("visible");
-
-            });
-
-        });
-    </script>
 
 </body>
 </html>

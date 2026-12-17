@@ -54,43 +54,22 @@ namespace PresentPUPils.Controllers
             return View(await query.ToListAsync());
         }
 
-        // PROFESSOR ACCOUNT SETTINGS
+        // Shared account settings; the dashboard keeps its original navigation.
         [HttpGet]
-        public async Task<IActionResult> AccountSettings()
-        {
-            var user = await _userManager.GetUserAsync(User);
-
-            if (user == null)
-            {
-                return Challenge();
-            }
-
-            ViewBag.FullName = user.FullName;
-            ViewBag.Role = "Professor";
-            ViewBag.Program = user.Program ?? "Not specified";
-            ViewBag.ProfilePictureUrl = user.ProfilePictureUrl;
-            ViewBag.AccountController = "Professor";
-
-            return View("~/Views/Student/AccountSettings.cshtml");
-        }
+        public IActionResult AccountSettings()
+            => RedirectToAction("AccountSettings", "Account");
 
         [HttpGet]
-        public async Task<IActionResult> EditAccountInformation()
-        {
-            var user = await _userManager.GetUserAsync(User);
+        public IActionResult EditAccountInformation()
+            => RedirectToAction("EditAccountInformation", "Account");
 
-            if (user == null)
-            {
-                return Challenge();
-            }
+        [HttpGet]
+        public IActionResult ChangeProfilePicture()
+            => RedirectToAction("ChangeProfilePicture", "Account");
 
-            ViewBag.FullName = user.FullName;
-            ViewBag.Email = user.Email;
-            ViewBag.Role = "Professor";
-            ViewBag.Program = user.Program ?? "";
-
-            return View("~/Views/Student/EditAccountInformation.cshtml");
-        }
+        [HttpGet]
+        public IActionResult DeleteAccount()
+            => RedirectToAction("DeleteAccount", "Account");
 
         public async Task<IActionResult> ClassDetails(int id, string? search)
         {

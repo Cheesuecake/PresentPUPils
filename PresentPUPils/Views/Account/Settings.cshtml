@@ -1,0 +1,30 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Redirecting to Account Settings";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Redirecting...</title>
+
+    <meta http-equiv="refresh"
+          content="0;url=/Student/AccountSettings" />
+</head>
+
+<body>
+    <p>
+        Redirecting to your Account Settings...
+        <a href="/Student/AccountSettings">
+            Click here if you are not redirected.
+        </a>
+    </p>
+
+    <script>
+        window.location.replace("/Student/AccountSettings");
+    </script>
+</body>
+</html>

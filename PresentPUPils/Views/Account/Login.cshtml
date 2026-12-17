@@ -32,6 +32,11 @@
 
             <h2 class="card-title">LOG IN</h2>
 
+            @if (TempData["AccountDeactivated"] is string notice)
+            {
+                <p class="form-label" role="status">@notice</p>
+            }
+
             <form id="loginForm"
                   asp-controller="Account"
                   asp-action="Login"
@@ -39,6 +44,11 @@
                   novalidate>
 
                 @Html.AntiForgeryToken()
+
+                @if (ViewBag.ReturnUrl is string returnUrl)
+                {
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                }
 
                 <div asp-validation-summary="ModelOnly"
                      class="validation-summary"></div>

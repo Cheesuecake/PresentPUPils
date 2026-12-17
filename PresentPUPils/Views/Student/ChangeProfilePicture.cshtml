@@ -2,7 +2,9 @@
     ViewData["Title"] = "Change Profile Picture";
     Layout = null;
 
-    var accountController = ViewBag.AccountController as string ?? "Student";
+    var accountController = ViewBag.AccountController as string ?? "Account";
+    var profilePictureUrl = ViewBag.ProfilePictureUrl as string;
+    var hasProfilePicture = !string.IsNullOrWhiteSpace(profilePictureUrl);
 }
 
 <!DOCTYPE html>
@@ -16,6 +18,7 @@
     <link rel="stylesheet"
           href="~/css/change-profile-picture.css"
           asp-append-version="true" />
+    <style>.image-preview [hidden] { display: none !important; }</style>
 </head>
 
 <body>
@@ -31,17 +34,17 @@
                   method="post"
                   enctype="multipart/form-data">
 
-                @Html.AntiForgeryToken()
 
                 <div class="image-preview">
 
-                    <div id="defaultAvatar" class="default-avatar">
+                    <div id="defaultAvatar" class="default-avatar" hidden="@hasProfilePicture">
                         <span>?</span>
                     </div>
 
                     <img id="profilePreview"
+                         src="@profilePictureUrl"
                          alt="Profile picture preview"
-                         hidden />
+                         hidden="@(!hasProfilePicture)" />
 
                 </div>
 
@@ -63,6 +66,11 @@
                 <p id="fileName" class="file-name">
                     No file selected
                 </p>
+
+                @if (TempData["ProfileError"] is string error)
+                {
+                    <p class="file-name" role="alert">@error</p>
+                }
 
                 <div class="button-group">
 
@@ -119,6 +127,20 @@
                 return;
             }
 
+            const originalPicture = preview.getAttribute("src");
+
+            function resetPreview() {
+                if (originalPicture) {
+                    preview.src = originalPicture;
+                    preview.hidden = false;
+                    defaultAvatar.hidden = true;
+                } else {
+                    preview.removeAttribute("src");
+                    preview.hidden = true;
+                    defaultAvatar.hidden = false;
+                }
+            }
+
             // HANDLE FILE SELECTION
 
             fileInput.addEventListener("change", function () {
@@ -128,8 +150,7 @@
                 // NO FILE SELECTED
 
                 if (!file) {
-                    preview.hidden = true;
-                    defaultAvatar.hidden = false;
+                    resetPreview();
                     fileName.textContent = "No file selected";
                     saveButton.disabled = true;
                     return;
@@ -147,8 +168,7 @@
                     alert("Please select a JPG or PNG image.");
 
                     fileInput.value = "";
-                    preview.hidden = true;
-                    defaultAvatar.hidden = false;
+                    resetPreview();
                     fileName.textContent = "No file selected";
                     saveButton.disabled = true;
 
@@ -162,8 +182,7 @@
                     alert("Image must not exceed 5 MB.");
 
                     fileInput.value = "";
-                    preview.hidden = true;
-                    defaultAvatar.hidden = false;
+                    resetPreview();
                     fileName.textContent = "No file selected";
                     saveButton.disabled = true;
 
@@ -190,8 +209,7 @@
                     alert("Unable to preview the selected image.");
 
                     fileInput.value = "";
-                    preview.hidden = true;
-                    defaultAvatar.hidden = false;
+                    resetPreview();
                     fileName.textContent = "No file selected";
                     saveButton.disabled = true;
                 };

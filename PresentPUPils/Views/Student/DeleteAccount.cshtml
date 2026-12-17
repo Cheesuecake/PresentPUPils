@@ -28,7 +28,7 @@
             <!-- HEADER -->
             <header class="delete-heading">
 
-                <a asp-controller="Student"
+                <a asp-controller="Account"
                    asp-action="AccountSettings"
                    class="back-button"
                    aria-label="Back to Account Settings">
@@ -42,35 +42,40 @@
             <!-- WARNING MESSAGE -->
             <div class="warning-message">
 
-                <p>Deleting your profile is permanent.</p>
+                <p>Deactivating your account prevents you from logging in.</p>
 
                 <p>
-                    Your main profile and everything else you've added
-                    will be permanently deleted.
+                    Your profile picture will be removed, but your account will be retained for record keeping.
                 </p>
 
                 <p>
-                    You won't be able to retrieve anything you've added.
+                    Your classes, enrollments and attendance records will be preserved. You cannot reactivate the account yourself.
                 </p>
 
             </div>
 
+            @if (TempData["DeleteError"] is string error)
+            {
+                <div class="warning-message" role="alert">@error</div>
+            }
+
+            <form asp-controller="Account" asp-action="DeleteAccount" method="post" id="deleteAccountForm">
             <!-- CONFIRMATION -->
             <section class="confirmation-box">
 
-                <h2>Do you really want to delete your account?</h2>
+                <h2>Do you really want to deactivate your account?</h2>
 
                 <label class="radio-option">
                     <input type="radio"
-                           name="deleteChoice"
-                           value="yes" />
+                           name="confirmDelete"
+                           value="true" />
                     <span>Yes</span>
                 </label>
 
                 <label class="radio-option">
                     <input type="radio"
-                           name="deleteChoice"
-                           value="no"
+                           name="confirmDelete"
+                           value="false"
                            checked />
                     <span>No</span>
                 </label>
@@ -88,16 +93,18 @@
                        id="confirmPassword"
                        name="password"
                        autocomplete="current-password"
+                       required
                        placeholder="" />
 
             </div>
 
             <!-- DELETE BUTTON -->
-            <button type="button"
+            <button type="submit"
                     class="delete-button"
                     id="deleteAccountButton">
-                Delete account
+                Deactivate account
             </button>
+            </form>
 
         </section>
 
@@ -105,58 +112,16 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("deleteAccountForm");
+            if (!(form instanceof HTMLFormElement)) return;
 
-            // GET ELEMENTS WITH CORRECT TYPES
-
-            const deleteButton =
-                document.getElementById("deleteAccountButton");
-
-            const passwordInput =
-                document.getElementById("confirmPassword");
-
-            // CHECK REQUIRED ELEMENTS
-
-            if (
-                !(deleteButton instanceof HTMLButtonElement) ||
-                !(passwordInput instanceof HTMLInputElement)
-            ) {
-                console.error("Account deletion elements were not found.");
-                return;
-            }
-
-            // HANDLE DELETE BUTTON CLICK
-
-            deleteButton.addEventListener("click", function () {
-
-                const selectedChoice =
-                    document.querySelector<HTMLInputElement>(
-                        'input[name="deleteChoice"]:checked'
-                    );
-
-                const password = passwordInput.value;
-
-                // CHECK USER SELECTION
-
-                if (!selectedChoice || selectedChoice.value !== "yes") {
-                    alert("Please select Yes to confirm account deletion.");
-                    return;
+            form.addEventListener("submit", function (event) {
+                const selected = form.querySelector('input[name="confirmDelete"]:checked');
+                if (!(selected instanceof HTMLInputElement) || selected.value !== "true") {
+                    event.preventDefault();
+                    alert("Please select Yes to confirm account deactivation.");
                 }
-
-                // CHECK PASSWORD
-
-                if (!password.trim()) {
-                    alert("Please enter your password to continue.");
-                    return;
-                }
-
-                // BACKEND NOT YET CONNECTED
-
-                alert(
-                    "The account deletion feature is not connected to the backend yet."
-                );
-
             });
-
         });
     </script>
 

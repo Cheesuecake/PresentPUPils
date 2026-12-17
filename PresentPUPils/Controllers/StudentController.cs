@@ -265,121 +265,21 @@ namespace PresentPUPils.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpGet]
         public IActionResult AccountSettings()
-        {
-            return View();
-        }
+            => RedirectToAction("AccountSettings", "Account");
 
         [HttpGet]
         public IActionResult DeleteAccount()
-        {
-            return View();
-        }
+            => RedirectToAction("DeleteAccount", "Account");
 
         [HttpGet]
         public IActionResult EditAccountInformation()
-        {
-            return View();
-        }
+            => RedirectToAction("EditAccountInformation", "Account");
 
         [HttpGet]
         public IActionResult ChangeProfilePicture()
-        {
-            return View();
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ChangeProfilePicture(
-            IFormFile ProfilePicture,
-            [FromServices] IWebHostEnvironment environment)
-        {
-            var user = await _userManager.GetUserAsync(User);
-
-            if (user == null)
-            {
-                return Challenge();
-            }
-
-            if (ProfilePicture == null || ProfilePicture.Length == 0)
-            {
-                TempData["Error"] = "Please select a picture.";
-                return RedirectToAction(nameof(ChangeProfilePicture));
-            }
-
-            const long maxFileSize = 5 * 1024 * 1024;
-
-            if (ProfilePicture.Length > maxFileSize)
-            {
-                TempData["Error"] = "Image must not exceed 5 MB.";
-                return RedirectToAction(nameof(ChangeProfilePicture));
-            }
-
-            var extension =
-                Path.GetExtension(ProfilePicture.FileName).ToLowerInvariant();
-
-            if (extension != ".jpg" &&
-                extension != ".jpeg" &&
-                extension != ".png")
-            {
-                TempData["Error"] = "Only JPG and PNG images are allowed.";
-                return RedirectToAction(nameof(ChangeProfilePicture));
-            }
-
-            var webRoot = environment.WebRootPath
-                ?? Path.Combine(environment.ContentRootPath, "wwwroot");
-
-            var uploadsFolder = Path.Combine(
-                webRoot,
-                "uploads",
-                "profile-pictures"
-            );
-
-            Directory.CreateDirectory(uploadsFolder);
-
-            var fileName = $"{Guid.NewGuid()}{extension}";
-            var filePath = Path.Combine(uploadsFolder, fileName);
-
-            try
-            {
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                {
-                    await ProfilePicture.CopyToAsync(stream);
-                }
-
-                user.ProfilePictureUrl =
-                    $"/uploads/profile-pictures/{fileName}";
-
-                var result = await _userManager.UpdateAsync(user);
-
-                if (!result.Succeeded)
-                {
-                    System.IO.File.Delete(filePath);
-
-                    TempData["Error"] =
-                        "Unable to update your profile picture.";
-
-                    return RedirectToAction(nameof(ChangeProfilePicture));
-                }
-
-                TempData["Success"] =
-                    "Profile picture updated successfully!";
-
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                if (System.IO.File.Exists(filePath))
-                {
-                    System.IO.File.Delete(filePath);
-                }
-
-                TempData["Error"] =
-                    "Something went wrong while uploading your picture.";
-
-                return RedirectToAction(nameof(ChangeProfilePicture));
-            }
-        }
+            => RedirectToAction("ChangeProfilePicture", "Account");
 
         public IActionResult StudentClasses()
         {

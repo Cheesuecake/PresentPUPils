@@ -7,7 +7,7 @@ using PresentPUPils.Services;
 
 namespace PresentPUPils.Controllers
 {
-    public class AccountController : Controller
+    public partial class AccountController : Controller
     {
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly UserManager<ApplicationUser> _userManager;
@@ -34,23 +34,33 @@ namespace PresentPUPils.Controllers
 
         // LOGIN PAGE
         [HttpGet]
-        public IActionResult Login()
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult Login(string? returnUrl = null)
         {
+            // An email-change confirmation link may require the user to sign in.
+            // Preserve only local destinations and never redirect to an external URL.
+            Response.Headers["Referrer-Policy"] = "no-referrer";
+            ViewBag.ReturnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
             return View();
         }
 
         // LOGIN PROCESS
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(LoginViewModel model)
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
         {
+            Response.Headers["Referrer-Policy"] = "no-referrer";
+            var localReturnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
+            ViewBag.ReturnUrl = localReturnUrl;
+
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
             var user = await _userManager.FindByEmailAsync(model.Email.Trim());
-            if (user != null)
+            if (user != null && !user.IsDeleted)
             {
                 var result = await _signInManager.PasswordSignInAsync(
                     user,
@@ -62,17 +72,20 @@ namespace PresentPUPils.Controllers
                 {
                     if (await _userManager.IsInRoleAsync(user, "Professor"))
                     {
+                        if (localReturnUrl != null) return LocalRedirect(localReturnUrl);
                         return RedirectToAction("Index", "Professor");
                     }
 
                     if (await _userManager.IsInRoleAsync(user, "Student") ||
                         await _userManager.IsInRoleAsync(user, "Secretary"))
                     {
+                        if (localReturnUrl != null) return LocalRedirect(localReturnUrl);
                         return RedirectToAction("Index", "Student");
                     }
 
                     if (await _userManager.IsInRoleAsync(user, "Admin"))
                     {
+                        if (localReturnUrl != null) return LocalRedirect(localReturnUrl);
                         return RedirectToAction("Index", "Home");
                     }
 
@@ -82,7 +95,7 @@ namespace PresentPUPils.Controllers
                 }
             }
 
-            ModelState.AddModelError("", "Invalid email or password, or your email has not been confirmed. If needed, request a new confirmation link.");
+            ModelState.AddModelError("", "Invalid email or password, or your account is unconfirmed or deactivated. If needed, request a new confirmation link.");
             return View(model);
         }
 
@@ -254,7 +267,7 @@ namespace PresentPUPils.Controllers
             }
 
             var user = await _userManager.FindByEmailAsync(email.Trim());
-            if (user == null)
+            if (user == null || user.IsDeleted)
             {
                 ModelState.AddModelError("", "This confirmation link is invalid or expired. Request a new link.");
                 return View(nameof(ConfirmWebmail));
@@ -281,7 +294,7 @@ namespace PresentPUPils.Controllers
                 new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(email.Trim()))
             {
                 var user = await _userManager.FindByEmailAsync(email.Trim());
-                if (user != null && !await _userManager.IsEmailConfirmedAsync(user))
+                if (user != null && !user.IsDeleted && !await _userManager.IsEmailConfirmedAsync(user))
                 {
                     await TrySendIdentityEmailAsync(user, confirmation: true);
                 }
@@ -323,7 +336,7 @@ namespace PresentPUPils.Controllers
             }
 
             var user = await _userManager.FindByEmailAsync(email);
-            if (user != null && await _userManager.IsEmailConfirmedAsync(user))
+            if (user != null && !user.IsDeleted && await _userManager.IsEmailConfirmedAsync(user))
             {
                 await TrySendIdentityEmailAsync(user, confirmation: false);
             }
@@ -371,7 +384,7 @@ namespace PresentPUPils.Controllers
             }
 
             var user = await _userManager.FindByEmailAsync(email.Trim());
-            if (user == null || !await _userManager.IsEmailConfirmedAsync(user))
+            if (user == null || user.IsDeleted || !await _userManager.IsEmailConfirmedAsync(user))
             {
                 ModelState.AddModelError("", "This password reset link is invalid or expired. Request a new link.");
                 return View();
@@ -471,139 +484,5 @@ namespace PresentPUPils.Controllers
             return Content("Access denied.");
         }
 
-        // SETTINGS PAGE
-        [Authorize]
-        [HttpGet]
-        public async Task<IActionResult> Settings()
-        {
-            var user = await _userManager.GetUserAsync(User);
-            return View(user);
-        }
-
-        // EDIT ACCOUNT INFORMATION
-        [Authorize]
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EditAccountInfo(string firstName, string lastName, string? faculty, string? section, int? yearLevel)
-        {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null) return Challenge();
-
-            if (!string.IsNullOrWhiteSpace(firstName))
-                user.FirstName = firstName.Trim();
-            if (!string.IsNullOrWhiteSpace(lastName))
-                user.LastName = lastName.Trim();
-
-            user.Faculty = faculty?.Trim();
-            user.Section = section?.Trim();
-            user.YearLevel = yearLevel;
-
-            await _userManager.UpdateAsync(user);
-            TempData["Success"] = "Account information updated.";
-            return RedirectToAction(nameof(Settings));
-        }
-
-        // CHANGE PASSWORD
-        [Authorize]
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ChangePassword(string currentPassword, string newPassword, string confirmPassword)
-        {
-            if (newPassword != confirmPassword)
-            {
-                TempData["PasswordError"] = "New passwords do not match.";
-                return RedirectToAction(nameof(Settings));
-            }
-
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null) return Challenge();
-
-            var result = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
-            if (result.Succeeded)
-            {
-                await _signInManager.RefreshSignInAsync(user);
-                TempData["Success"] = "Password changed successfully.";
-            }
-            else
-            {
-                TempData["PasswordError"] = string.Join(" ", result.Errors.Select(e => e.Description));
-            }
-
-            return RedirectToAction(nameof(Settings));
-        }
-
-        // CHANGE PROFILE PICTURE
-        [Authorize]
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ChangeProfilePicture(IFormFile? profilePicture)
-        {
-            var user = await _userManager.GetUserAsync(User);
-
-            if (user == null)
-                return Challenge();
-
-            if (profilePicture == null || profilePicture.Length == 0)
-            {
-                TempData["ProfileError"] = "Please select an image file.";
-                return RedirectToAction(nameof(Settings));
-            }
-
-            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-            var extension = Path.GetExtension(profilePicture.FileName).ToLowerInvariant();
-            if (!allowedExtensions.Contains(extension))
-            {
-                TempData["ProfileError"] = "Only JPG, PNG, or WEBP files are allowed.";
-                return RedirectToAction(nameof(Settings));
-            }
-
-            var uploadDir = Path.Combine(_environment.WebRootPath, "uploads", "profiles");
-            Directory.CreateDirectory(uploadDir);
-
-            var fileName = $"{user.Id}_{Guid.NewGuid()}{extension}";
-            var fullPath = Path.Combine(uploadDir, fileName);
-
-            await using (var stream = new FileStream(fullPath, FileMode.Create))
-            {
-                await profilePicture.CopyToAsync(stream);
-            }
-
-            user.ProfilePictureUrl = $"/uploads/profiles/{fileName}";
-            await _userManager.UpdateAsync(user);
-
-            TempData["Success"] = "Profile picture updated.";
-            return RedirectToAction(nameof(Settings));
-        }
-
-        // DELETE ACCOUNT
-        [Authorize]
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteAccount(
-            string password,
-            bool confirmDelete)
-        {
-            if (!confirmDelete)
-            {
-                TempData["DeleteError"] = "Please confirm account deletion.";
-                return RedirectToAction(nameof(Settings));
-            }
-
-            var user = await _userManager.GetUserAsync(User);
-
-            if (user == null)
-                return Challenge();
-
-            if (!await _userManager.CheckPasswordAsync(user, password))
-            {
-                TempData["DeleteError"] = "Incorrect password.";
-                return RedirectToAction(nameof(Settings));
-            }
-
-            await _signInManager.SignOutAsync();
-            await _userManager.DeleteAsync(user);
-
-            return RedirectToAction("Index", "Home");
-        }
     }
 }

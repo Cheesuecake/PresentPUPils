@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Confirm New Email";
+    Layout = null;
+    var email = ViewBag.Email as string ?? "";
+    var token = ViewBag.Token as string ?? "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/edit-account-information.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="edit-account-page">
+        <section class="edit-account-panel">
+            <header class="panel-header">
+                <div class="edit-icon"><span>✓</span></div>
+                <h1>Confirm New Email</h1>
+            </header>
+            <p class="form-message visible">Confirm that you want to use @email for your Present PUPils account.</p>
+            <form asp-controller="Account" asp-action="ConfirmEmailChange" method="post">
+                <input type="hidden" name="email" value="@email" />
+                <input type="hidden" name="token" value="@token" />
+                <div class="form-actions">
+                    <button class="save-button" type="submit">Confirm email</button>
+                </div>
+            </form>
+            <p class="form-message visible">
+                <a asp-controller="Account" asp-action="AccountSettings" style="color:inherit">Cancel</a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>

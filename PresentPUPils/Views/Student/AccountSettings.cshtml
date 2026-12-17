@@ -6,7 +6,8 @@
     var role = ViewBag.Role as string ?? "User";
     var program = ViewBag.Program as string ?? "Not specified";
     var profilePictureUrl = ViewBag.ProfilePictureUrl as string;
-    var accountController = ViewBag.AccountController as string ?? "Student";
+    var accountController = ViewBag.AccountController as string ?? "Account";
+    var homeController = ViewBag.HomeController as string ?? "Student";
 }
 
 <!DOCTYPE html>
@@ -68,6 +69,11 @@
                 <div class="heading-line"></div>
             </div>
 
+            @if (TempData["SettingsMessage"] is string message)
+            {
+                <p role="status" style="color:#fff;text-align:center;margin-bottom:24px;">@message</p>
+            }
+
             <nav class="settings-options">
 
                 <!-- CHANGE PROFILE PICTURE -->
@@ -104,7 +110,7 @@
 
                 <!-- BACK TO HOME -->
                 <a class="settings-option"
-                   asp-controller="@accountController"
+                   asp-controller="@homeController"
                    asp-action="Index">
 
                     <span class="option-icon">⌂</span>
