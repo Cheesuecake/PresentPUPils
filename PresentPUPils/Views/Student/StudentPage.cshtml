@@ -241,12 +241,32 @@
 
         <div class="right-side">
 
-            @* LOG OUT *@
-            <button type="button"
-                    class="rectangle-4 logout-button"
-                    id="studentLogoutButton">
-                Log out
-            </button>
+            <div class="profile-header">
+                @* PROFILE PICTURE *@
+                @if (!string.IsNullOrWhiteSpace(profilePictureUrl))
+                {
+                    <img class="ellipse-3"
+                         src="@profilePictureUrl"
+                         alt="Profile Picture"
+                         style="object-fit: cover; object-position: center;" />
+                }
+                else
+                {
+                    <div class="ellipse-3"></div>
+                }
+
+                <div class="profile-details">
+                    <div class="text-wrapper-11">
+                        @ViewBag.FullName
+                    </div>
+
+                    <a class="text-wrapper-10"
+                       asp-controller="Student"
+                       asp-action="AccountSettings">
+                        Account Settings
+                    </a>
+                </div>
+            </div>
 
             <div class="group">
 
@@ -274,29 +294,12 @@
 
             </div>
 
-            @* ACCOUNT SETTINGS *@
-            <a class="text-wrapper-10"
-               asp-controller="Student"
-               asp-action="AccountSettings">
-                Account Settings
-            </a>
-
-            <div class="text-wrapper-11">
-                @ViewBag.FullName
-            </div>
-
-            @* PROFILE PICTURE *@
-            @if (!string.IsNullOrWhiteSpace(profilePictureUrl))
-            {
-                <img class="ellipse-3"
-                     src="@profilePictureUrl"
-                     alt="Profile Picture"
-                     style="object-fit: cover; object-position: center;" />
-            }
-            else
-            {
-                <div class="ellipse-3"></div>
-            }
+            @* LOG OUT *@
+            <button type="button"
+                    class="rectangle-4 logout-button"
+                    id="studentLogoutButton">
+                Log out
+            </button>
 
         </div>
     </div>
