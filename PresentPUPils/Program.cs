@@ -16,7 +16,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // Configure ASP.NET Core Identity
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
-    options.SignIn.RequireConfirmedAccount = false;
+    options.SignIn.RequireConfirmedAccount = true;
     options.User.RequireUniqueEmail = true;
 
     options.Password.RequireDigit = true;
@@ -57,7 +57,6 @@ app.UseHttpsRedirection();
 
 // Serve CSS, JavaScript, and image files.
 app.UseStaticFiles();
-
 app.UseRouting();
 
 app.UseAuthentication();

@@ -1,8 +1,9 @@
+using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using PresentPUPils.Models;
+using PresentPUPils.Services;
 
 namespace PresentPUPils.Controllers
 {
@@ -11,21 +12,24 @@ namespace PresentPUPils.Controllers
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
-        private readonly IEmailSender _emailSender;
+        private readonly EmailSender _emailSender;
         private readonly IWebHostEnvironment _environment;
+        private readonly ILogger<AccountController> _logger;
 
         public AccountController(
             SignInManager<ApplicationUser> signInManager,
             UserManager<ApplicationUser> userManager,
             RoleManager<IdentityRole> roleManager,
-            IEmailSender emailSender,
-            IWebHostEnvironment environment)
+            EmailSender emailSender,
+            IWebHostEnvironment environment,
+            ILogger<AccountController> logger)
         {
             _signInManager = signInManager;
             _userManager = userManager;
             _roleManager = roleManager;
             _emailSender = emailSender;
             _environment = environment;
+            _logger = logger;
         }
 
         // LOGIN PAGE
@@ -78,7 +82,7 @@ namespace PresentPUPils.Controllers
                 }
             }
 
-            ModelState.AddModelError("", "Invalid email or password.");
+            ModelState.AddModelError("", "Invalid email or password, or your email has not been confirmed. If needed, request a new confirmation link.");
             return View(model);
         }
 
@@ -141,8 +145,7 @@ namespace PresentPUPils.Controllers
             // VALIDATE SELECTED ROLE
             string selectedRole = role.Trim().ToLower();
             if (selectedRole != "student" &&
-                selectedRole != "professor" &&
-                selectedRole != "secretary")
+                selectedRole != "professor")
             {
                 ModelState.AddModelError("", "Invalid account role.");
                 return View();
@@ -168,7 +171,6 @@ namespace PresentPUPils.Controllers
             string roleName = selectedRole switch
             {
                 "professor" => "Professor",
-                "secretary" => "Secretary",
                 _ => "Student"
             };
 
@@ -203,66 +205,93 @@ namespace PresentPUPils.Controllers
                 return View();
             }
 
-            var confirmationToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            var confirmLink = Url.Action(
-                nameof(ConfirmWebmail),
-                "Account",
-                new { email = user.Email, token = confirmationToken },
-                protocol: Request.Scheme);
-
-            await _emailSender.SendEmailAsync(
-                user.Email!,
-                "Confirm Your PUP Webmail - Present PUPils",
-                $"<p>Hello {user.FirstName},</p><p>Confirm your account here: <a href=\"{confirmLink}\">Verify Webmail</a></p>");
+            // Send verification through email only. Never expose the token in
+            // the signup redirect or TempData.
+            bool sent = await TrySendIdentityEmailAsync(user, confirmation: true);
 
             TempData["SignupName"] = user.FirstName;
             TempData["SignupEmail"] = user.Email;
-            TempData["ConfirmationToken"] = confirmationToken;
+            if (!sent)
+            {
+                TempData["ConfirmationNotice"] =
+                    "Your account was created, but we could not send the confirmation email. Please request another link.";
+            }
 
-            return RedirectToAction(nameof(ConfirmWebmail), new { email = user.Email, token = confirmationToken });
+            return RedirectToAction(nameof(ConfirmWebmail));
         }
 
         // CONFIRM EMAIL PAGE
+        // The initial signup redirect has no token. The emailed link supplies it.
         [HttpGet]
-        public IActionResult ConfirmWebmail()
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult ConfirmWebmail(string? email, string? token)
         {
-            ViewBag.Name = TempData["SignupName"] ?? "User";
-            ViewBag.Email = TempData["SignupEmail"] as string;
-            ViewBag.Token = TempData["ConfirmationToken"] as string;
+            ViewBag.Name = TempData["SignupName"] as string ?? "User";
+            ViewBag.Email = email ?? (TempData["SignupEmail"] as string);
+            ViewBag.Token = token;
+            ViewBag.ConfirmationNotice = TempData["ConfirmationNotice"] as string;
+            ViewBag.ResendNotice = TempData["ResendNotice"] as string;
+
             return View();
         }
 
+        // Explicit ActionName keeps the same route while avoiding a duplicate
+        // C# method signature for the GET and POST actions.
         [HttpPost]
+        [ActionName(nameof(ConfirmWebmail))]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ConfirmWebmail(string email, string token)
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> ConfirmWebmailPost(string? email, string? token)
         {
+            ViewBag.Name = "User";
             ViewBag.Email = email;
             ViewBag.Token = token;
 
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(token))
             {
-                ModelState.AddModelError("", "Email and confirmation token are required.");
-                return View();
+                ModelState.AddModelError("", "This confirmation link is incomplete. Request a new link.");
+                return View(nameof(ConfirmWebmail));
             }
 
             var user = await _userManager.FindByEmailAsync(email.Trim());
             if (user == null)
             {
-                ModelState.AddModelError("", "Account not found.");
-                return View();
+                ModelState.AddModelError("", "This confirmation link is invalid or expired. Request a new link.");
+                return View(nameof(ConfirmWebmail));
             }
 
             var result = await _userManager.ConfirmEmailAsync(user, token);
             if (result.Succeeded)
             {
-                TempData["SignupEmail"] = user.Email;
-                return RedirectToAction(nameof(AccountCreated), new { email = user.Email });
+                TempData["ConfirmedSignupName"] = user.FirstName ?? "User";
+                return RedirectToAction(nameof(AccountCreated));
             }
 
-            foreach (var error in result.Errors)
-                ModelState.AddModelError("", error.Description);
+            ModelState.AddModelError("", "This confirmation link is invalid or expired. Request a new link.");
+            return View(nameof(ConfirmWebmail));
+        }
 
-            return View();
+        // RESEND EMAIL CONFIRMATION
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> ResendConfirmation(string? email)
+        {
+            if (!string.IsNullOrWhiteSpace(email) &&
+                new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(email.Trim()))
+            {
+                var user = await _userManager.FindByEmailAsync(email.Trim());
+                if (user != null && !await _userManager.IsEmailConfirmedAsync(user))
+                {
+                    await TrySendIdentityEmailAsync(user, confirmation: true);
+                }
+            }
+
+            // Use the same reply for existing, unknown and already confirmed
+            // accounts to avoid revealing which email addresses are registered.
+            TempData["ResendNotice"] =
+                "If this address belongs to an unconfirmed account, a confirmation link will be sent when email service is available. Check your inbox or spam.";
+            return RedirectToAction(nameof(ConfirmWebmail));
         }
 
         // FORGOT PASSWORD PAGE
@@ -276,7 +305,7 @@ namespace PresentPUPils.Controllers
         // FORGOT PASSWORD REQUEST
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ForgotPassword(string email)
+        public async Task<IActionResult> ForgotPassword(string? email)
         {
             if (string.IsNullOrWhiteSpace(email))
             {
@@ -286,9 +315,7 @@ namespace PresentPUPils.Controllers
 
             email = email.Trim().ToLowerInvariant();
 
-            var emailValidator =
-                new System.ComponentModel.DataAnnotations.EmailAddressAttribute();
-
+            var emailValidator = new System.ComponentModel.DataAnnotations.EmailAddressAttribute();
             if (!emailValidator.IsValid(email))
             {
                 ModelState.AddModelError("Email", "Please enter a valid email address.");
@@ -296,87 +323,135 @@ namespace PresentPUPils.Controllers
             }
 
             var user = await _userManager.FindByEmailAsync(email);
-
-            if (user != null)
+            if (user != null && await _userManager.IsEmailConfirmedAsync(user))
             {
-                var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-                var resetLink = Url.Action(
-                    nameof(ResetPassword),
-                    "Account",
-                    new { email = user.Email, token },
-                    protocol: Request.Scheme);
-
-                await _emailSender.SendEmailAsync(
-                    user.Email!,
-                    "Reset Your Password - Present PUPils",
-                    $"<p>Hello {user.FirstName},</p><p>Reset your password using this link: <a href=\"{resetLink}\">Reset Password</a></p>");
+                await TrySendIdentityEmailAsync(user, confirmation: false);
             }
 
+            // Always return the same message, including for an unknown email.
             TempData["ShowSuccessModal"] = true;
             return RedirectToAction(nameof(ForgotPassword));
         }
 
         // RESET PASSWORD PAGE
         [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult ResetPassword(string? email, string? token)
-        {
-            if (string.IsNullOrWhiteSpace(email))
-                email = TempData["SignupEmail"] as string;
-
-            ViewBag.Email = email;
-            ViewBag.Token = token;
-            return View();
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ResetPassword(string email, string token, string newPassword, string confirmPassword)
         {
             ViewBag.Email = email;
             ViewBag.Token = token;
 
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(token))
             {
-                ModelState.AddModelError(string.Empty, "Invalid password reset request.");
+                ModelState.AddModelError("", "Open the password reset link from your email, or request a new one.");
+            }
+
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> ResetPassword(
+            string? email, string? token, string? newPassword, string? confirmPassword)
+        {
+            ViewBag.Email = email;
+            ViewBag.Token = token;
+
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(token))
+            {
+                ModelState.AddModelError("", "Invalid password reset request. Please request a new link.");
                 return View();
             }
 
-            if (newPassword != confirmPassword)
+            if (string.IsNullOrWhiteSpace(newPassword) || newPassword != confirmPassword)
             {
-                ModelState.AddModelError(string.Empty, "Passwords do not match.");
+                ModelState.AddModelError("", "Enter and confirm your new password. Both passwords must match.");
                 return View();
             }
 
             var user = await _userManager.FindByEmailAsync(email.Trim());
-            if (user == null)
-                return RedirectToAction(nameof(Login));
+            if (user == null || !await _userManager.IsEmailConfirmedAsync(user))
+            {
+                ModelState.AddModelError("", "This password reset link is invalid or expired. Request a new link.");
+                return View();
+            }
 
             var result = await _userManager.ResetPasswordAsync(user, token, newPassword);
             if (result.Succeeded)
-                return View("ResetPasswordSuccess");
+            {
+                TempData["PasswordResetSucceeded"] = "true";
+                return RedirectToAction(nameof(ResetPasswordSuccess));
+            }
 
             foreach (var error in result.Errors)
-                ModelState.AddModelError(string.Empty, error.Description);
+                ModelState.AddModelError("", error.Description);
+
+            return View();
+        }
+
+        // RESET PASSWORD SUCCESS: reachable after a successful database update.
+        [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult ResetPasswordSuccess()
+        {
+            if (TempData["PasswordResetSucceeded"] as string != "true")
+                return RedirectToAction(nameof(Login));
 
             return View();
         }
 
         // ACCOUNT CREATED SUCCESSFULLY PAGE
         [HttpGet]
-        public async Task<IActionResult> AccountCreated(string? email)
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult AccountCreated()
         {
-            if (string.IsNullOrWhiteSpace(email))
-                email = TempData["SignupEmail"] as string;
+            var name = TempData["ConfirmedSignupName"] as string;
+            if (name == null)
+                return RedirectToAction(nameof(Login));
 
-            if (string.IsNullOrWhiteSpace(email))
-            {
-                ViewBag.Name = "User";
-                return View();
-            }
-
-            var user = await _userManager.FindByEmailAsync(email.Trim());
-            ViewBag.Name = user?.FirstName ?? "User";
+            ViewBag.Name = string.IsNullOrWhiteSpace(name) ? "User" : name;
             return View();
+        }
+
+        // Shared Identity email handling. Tokens are generated by Identity and
+        // sent only through email; never log or display the token on signup.
+        private async Task<bool> TrySendIdentityEmailAsync(ApplicationUser user, bool confirmation)
+        {
+            try
+            {
+                var token = confirmation
+                    ? await _userManager.GenerateEmailConfirmationTokenAsync(user)
+                    : await _userManager.GeneratePasswordResetTokenAsync(user);
+
+                var action = confirmation ? nameof(ConfirmWebmail) : nameof(ResetPassword);
+                var link = Url.Action(action, "Account",
+                    new { email = user.Email, token }, protocol: Request.Scheme);
+
+                if (string.IsNullOrWhiteSpace(link) || string.IsNullOrWhiteSpace(user.Email))
+                    throw new InvalidOperationException("Unable to create an identity email link.");
+
+                var safeName = HtmlEncoder.Default.Encode(user.FirstName ?? "User");
+                var safeLink = HtmlEncoder.Default.Encode(link);
+                var subject = confirmation
+                    ? "Confirm Your Email - Present PUPils"
+                    : "Reset Your Password - Present PUPils";
+                var callToAction = confirmation ? "Confirm email address" : "Reset password";
+
+                await _emailSender.SendRequiredEmailAsync(
+                    user.Email, subject,
+                    $"<p>Hello {safeName},</p><p><a href=\"{safeLink}\">{callToAction}</a></p><p>If you did not request this, you can ignore this email.</p>");
+
+                return true;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogWarning(
+                    "Identity email could not be sent. Error type: {ErrorType}",
+                    ex.GetType().Name);
+
+                return false;
+            }
         }
 
         // LOGOUT
