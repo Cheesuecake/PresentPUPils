@@ -6,7 +6,8 @@
     var role = ViewBag.Role as string ?? "User";
     var program = ViewBag.Program as string ?? "Not specified";
     var profilePictureUrl = ViewBag.ProfilePictureUrl as string;
-    var accountController = ViewBag.AccountController as string ?? "Student";
+    var accountController = ViewBag.AccountController as string ?? "Account";
+    var homeController = ViewBag.HomeController as string ?? "Student";
 }
 
 <!DOCTYPE html>
@@ -32,6 +33,7 @@
         <section class="profile-sidebar">
 
             <div class="profile-picture">
+
                 @if (!string.IsNullOrWhiteSpace(profilePictureUrl))
                 {
                     <img src="@profilePictureUrl"
@@ -42,11 +44,20 @@
                 {
                     <div class="default-avatar"></div>
                 }
+
             </div>
 
-            <h1 class="profile-name">@fullName</h1>
-            <p class="profile-role">@role</p>
-            <p class="profile-program">@program</p>
+            <h1 class="profile-name">
+                @fullName
+            </h1>
+
+            <p class="profile-role">
+                @role
+            </p>
+
+            <p class="profile-program">
+                @program
+            </p>
 
         </section>
 
@@ -57,6 +68,11 @@
                 <h2>Account Settings</h2>
                 <div class="heading-line"></div>
             </div>
+
+            @if (TempData["SettingsMessage"] is string message)
+            {
+                <p role="status" style="color:#fff;text-align:center;margin-bottom:24px;">@message</p>
+            }
 
             <nav class="settings-options">
 
@@ -70,6 +86,7 @@
 
                 </a>
 
+               
                 <!-- EDIT ACCOUNT INFORMATION -->
                 <a class="settings-option"
                    asp-controller="@accountController"
@@ -79,6 +96,7 @@
                     <span class="option-label">Edit account information</span>
 
                 </a>
+
 
                 <!-- DELETE ACCOUNT -->
                 <a class="settings-option"
@@ -92,7 +110,7 @@
 
                 <!-- BACK TO HOME -->
                 <a class="settings-option"
-                   asp-controller="@accountController"
+                   asp-controller="@homeController"
                    asp-action="Index">
 
                     <span class="option-icon">⌂</span>

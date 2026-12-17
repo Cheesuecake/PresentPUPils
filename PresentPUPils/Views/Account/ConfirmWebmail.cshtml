@@ -1,6 +1,12 @@
 ﻿@{
     ViewData["Title"] = "Confirm Email";
     Layout = null;
+
+    var email = ViewBag.Email as string ?? "";
+    var token = ViewBag.Token as string ?? "";
+    var name = ViewBag.Name as string ?? "User";
+    var hasConfirmationLink = !string.IsNullOrWhiteSpace(email) &&
+                              !string.IsNullOrWhiteSpace(token);
 }
 
 <!DOCTYPE html>
@@ -8,60 +14,81 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
+    <meta name="referrer" content="no-referrer" />
     <title>Confirm Email - PresentPUPils</title>
-
-    <link rel="stylesheet"
-          href="~/css/confirm-webmail.css"
-          asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/confirm-webmail.css" asp-append-version="true" />
 </head>
-
 <body>
-
     <main class="page">
         <section class="verification-card">
-
             <header class="brand">
                 <img src="~/images/logo.png.png"
                      alt="PresentPUPils Logo"
                      class="brand-logo" />
-
                 <div class="brand-copy">
                     <p class="brand-name">Present PUPils:</p>
-                    <p class="brand-description">
-                        Attendance Manager System
-                    </p>
+                    <p class="brand-description">Attendance Manager System</p>
                 </div>
             </header>
 
             <div class="verification-content">
-
                 <div class="title-column">
-                    <h1>Account<br />Created!</h1>
+                    <h1>Confirm your<br />Email Address</h1>
                 </div>
 
                 <div class="form-column">
+                    <h2>HELLO, @name!</h2>
+                    <div asp-validation-summary="All" class="validation-errors" role="alert"></div>
 
-                    <h2>HELLO, @ViewBag.Name!</h2>
+                    @if (ViewBag.ConfirmationNotice is string notice)
+                    {
+                        <p role="alert">@notice</p>
+                    }
 
-                    <p>
-                        Your account has been successfully created.
-                        You may proceed to the login page.
-                    </p>
+                    @if (ViewBag.ResendNotice is string resendNotice)
+                    {
+                        <p role="status">@resendNotice</p>
+                    }
 
-                    <a asp-controller="Account"
-                       asp-action="Login"
-                       class="verification-form">
-                        <button type="button">
-                            PROCEED TO LOGIN
-                        </button>
-                    </a>
+                    @if (hasConfirmationLink)
+                    {
+                        <p>Click Confirm to verify your email address.</p>
+                        <form class="verification-form"
+                              id="verificationForm"
+                              asp-controller="Account"
+                              asp-action="ConfirmWebmail"
+                              asp-antiforgery="true"
+                              method="post">
+                            <input type="hidden" name="email" value="@email" />
+                            <input type="hidden" name="token" value="@token" />
+                            <button type="submit">CONFIRM</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p>Check your inbox or spam folder and open the confirmation link sent to your email address.</p>
+                    }
 
+                    <form class="verification-form"
+                          asp-controller="Account"
+                          asp-action="ResendConfirmation"
+                          asp-antiforgery="true"
+                          method="post">
+                        <label for="resendEmail">Need a new confirmation link?</label>
+                        <input type="email"
+                               id="resendEmail"
+                               name="email"
+                               value="@email"
+                               placeholder="Enter your email address"
+                               autocomplete="email"
+                               required />
+                        <button type="submit">RESEND LINK</button>
+                    </form>
+
+                    <p><a asp-controller="Account" asp-action="Login">Back to Login</a></p>
                 </div>
-
             </div>
         </section>
     </main>
-
 </body>
 </html>
