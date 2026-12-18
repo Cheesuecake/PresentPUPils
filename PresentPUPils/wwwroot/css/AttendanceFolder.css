@@ -787,3 +787,21 @@
             font-size: 30px;
         }
 }
+
+
+/* SECRETARY ATTENDANCE FOLDER LINK FIX */
+.attendance-folder,
+.attendance-folder:link,
+.attendance-folder:visited,
+.attendance-folder:hover,
+.attendance-folder:active {
+    color: hsl(var(--foreground));
+    background: transparent;
+    text-decoration: none;
+}
+
+    .attendance-folder p {
+        color: hsl(var(--foreground));
+        background: transparent;
+        text-decoration: none;
+    }

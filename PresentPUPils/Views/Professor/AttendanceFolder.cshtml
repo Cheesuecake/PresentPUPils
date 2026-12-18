@@ -391,11 +391,12 @@
 
             // =====================================
             // REMOVE STUDENT POPUP
+            // REMOVE STUDENT POPUP
             // =====================================
 
             const removeModal = document.getElementById("remove-student-modal");
             const openRemoveButton = document.getElementById("open-remove-modal");
-            const removeSearch = document.getElementById("remove-student-search");
+            const removeSearch = document.getElementById("remove-student-search") as HTMLInputElement | null;
             const removeList = document.getElementById("remove-student-list");
             const confirmRemoveButton = document.getElementById("confirm-remove-student");
             const removeNoResults = document.getElementById("remove-no-results");
@@ -417,11 +418,11 @@
                     removeModal.classList.add("active");
                     removeSearch.value = "";
 
-                    removeList.querySelectorAll(".secretary-student").forEach(function (student) {
+                    removeList.querySelectorAll<HTMLElement>(".secretary-student").forEach(function (student) {
                         student.hidden = false;
                     });
 
-                    removeList.querySelectorAll('input[name="studentId"]').forEach(function (radio) {
+                    removeList.querySelectorAll<HTMLInputElement>('input[name="studentId"]').forEach(function (radio) {
                         radio.checked = false;
                     });
 
@@ -433,7 +434,7 @@
                 // SEARCH STUDENTS
                 removeSearch.addEventListener("input", function () {
                     const searchValue = removeSearch.value.toLowerCase();
-                    const students = removeList.querySelectorAll(".secretary-student");
+                    const students = removeList.querySelectorAll<HTMLElement>(".secretary-student");
 
                     let visibleCount = 0;
 
@@ -576,7 +577,7 @@
 
             const modal = document.getElementById("secretary-modal");
             const openModalButton = document.getElementById("open-secretary-modal");
-            const secretarySearch = document.getElementById("secretary-search");
+            const secretarySearch = document.getElementById("secretary-search") as HTMLInputElement | null;
             const secretaryList = document.getElementById("secretary-student-list");
             const assignButton = document.getElementById("assign-secretary-button");
             const secretaryNameDisplay = document.getElementById("secretary-name");
@@ -595,11 +596,11 @@
                     modal.classList.add("active");
                     secretarySearch.value = "";
 
-                    secretaryList.querySelectorAll(".secretary-student").forEach(function (student) {
+                    secretaryList.querySelectorAll<HTMLElement>(".secretary-student").forEach(function (student) {
                         student.hidden = false;
                     });
 
-                    secretaryList.querySelectorAll('input[name="studentId"]').forEach(function (radio) {
+                    secretaryList.querySelectorAll<HTMLInputElement>('input[name="studentId"]').forEach(function (radio) {
                         radio.checked = false;
                     });
 
@@ -612,7 +613,7 @@
                 secretarySearch.addEventListener("input", function () {
 
                     const searchValue = secretarySearch.value.toLowerCase();
-                    const students = secretaryList.querySelectorAll(".secretary-student");
+                    const students = secretaryList.querySelectorAll<HTMLElement>(".secretary-student");
 
                     let visibleCount = 0;
 
