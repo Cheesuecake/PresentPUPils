@@ -1,3 +1,67 @@
-﻿@{
-    Layout = "_Layout";
+﻿using Microsoft.EntityFrameworkCore;
+using NUnit.Framework;
+
+namespace PresentPUPilsTests;
+
+[TestFixture]
+public class AttendanceWarningTests
+{
+private AppDbContext _dbContext = null!;
+private FakeEmailSender _emailSender = null!;
+
+[SetUp]
+public void SetUp()
+{
+var options = new DbContextOptionsBuilder<AppDbContext>
+()
+.UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+.Options;
+
+_dbContext = new AppDbContext(options);
+_emailSender = new FakeEmailSender();
+}
+
+[TearDown]
+public void TearDown()
+{
+_dbContext.Dispose();
+}
+
+[Test]
+public async Task EvaluateWarnings_WhenAbsencesHitThreshold_FlagsStudentAndQueuesEmail()
+{
+// Arrange
+var student = new Student { Id = 1, Email = "student@iskolarngbayan.pup.edu.ph", Absences = 3 };
+_dbContext.Students.Add(student);
+await _dbContext.SaveChangesAsync();
+
+var service = new WarningStatusService(_dbContext, _emailSender);
+
+// Act
+var result = await service.EvaluateStudentAsync(student.Id, warningThreshold: 3);
+
+// Assert
+var updated = await _dbContext.Students.FindAsync(student.Id);
+Assert.That(result.IsWarningTriggered, Is.True);
+Assert.That(updated!.HasWarning, Is.True);
+Assert.That(_emailSender.SentMessages, Has.Count.EqualTo(1));
+Assert.That(_emailSender.SentMessages[0].To, Is.EqualTo(student.Email));
+}
+
+[Test]
+public async Task SubmitBulkAttendance_DuplicateStudentIds_ThrowsOrRejects()
+{
+// Arrange
+var service = new AttendanceService(_dbContext);
+var records = new[]
+{
+new AttendanceInput(StudentId: 10, IsPresent: true),
+new AttendanceInput(StudentId: 10, IsPresent: false)
+};
+
+// Act & Assert
+Assert.ThrowsAsync<InvalidOperationException>
+(async () =>
+await service.SubmitBulkAsync(classId: 1, records));
+}
 }
