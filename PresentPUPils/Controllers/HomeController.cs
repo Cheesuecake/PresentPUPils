@@ -1,20 +1,33 @@
 using System.Diagnostics;
 using System.Net;
-using Microsoft.AspNetCore.Identity.UI.Services;
+using System.Net.Mail;
 using Microsoft.AspNetCore.Mvc;
 using PresentPUPils.Models;
+using PresentPUPils.Services;
 
 namespace PresentPUPils.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly IEmailSender _emailSender;
+        private readonly EmailSender _emailSender;
         private readonly IConfiguration _configuration;
+        private readonly ILogger<HomeController> _logger;
 
-        public HomeController(IEmailSender emailSender, IConfiguration configuration)
+        // Defaults match the four developers already listed on the Contact page.
+        // Deployment can override them with EmailSettings:ContactRecipients.
+        private static readonly string[] DefaultContactRecipients =
+        {
+            "abbygailbancod08@gmail.com",
+            "cosinodylanaxle@gmail.com",
+            "angelinefacal00@gmail.com",
+            "kaishainocencio@gmail.com"
+        };
+
+        public HomeController(EmailSender emailSender, IConfiguration configuration, ILogger<HomeController> logger)
         {
             _emailSender = emailSender;
             _configuration = configuration;
+            _logger = logger;
         }
 
         public IActionResult Index()
@@ -29,31 +42,66 @@ namespace PresentPUPils.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Contact(string name, string email, string? subject, string message)
+        public async Task<IActionResult> Contact(string? name, string? email, string? subject, string? message)
         {
-            if (string.IsNullOrWhiteSpace(name) ||
-                string.IsNullOrWhiteSpace(email) ||
-                string.IsNullOrWhiteSpace(message))
+            name = name?.Trim() ?? string.Empty;
+            email = email?.Trim() ?? string.Empty;
+            message = message?.Trim() ?? string.Empty;
+
+            if (name.Length == 0 || name.Length > 100 ||
+                email.Length == 0 || email.Length > 254 ||
+                message.Length == 0 || message.Length > 4000)
             {
-                TempData["ContactError"] = "Please fill in your name, email, and message.";
-                return RedirectToAction(nameof(Index));
+                return ContactFailure("Please enter your name, email and a message of up to 4,000 characters.",
+                    name, email, message);
             }
 
-            var recipient = _configuration["EmailSettings:SenderEmail"] ?? email.Trim();
-            var mailSubject = string.IsNullOrWhiteSpace(subject)
-                ? $"[Present PUPils] Contact message from {name.Trim()}"
-                : $"[Present PUPils] {subject.Trim()}";
+            if (!MailAddress.TryCreate(email, out var replyAddress) ||
+                !string.Equals(replyAddress.Address, email, StringComparison.OrdinalIgnoreCase))
+            {
+                return ContactFailure("Please enter a valid email address.", name, email, message);
+            }
 
-            var safeMessage = WebUtility.HtmlEncode(message.Trim()).Replace("\n", "<br />");
+            const string mailSubject = "[Present PUPils] New contact message";
+            var safeMessage = WebUtility.HtmlEncode(message).Replace("\n", "<br />");
             var body = $@"
-                <p><strong>Name:</strong> {WebUtility.HtmlEncode(name.Trim())}</p>
-                <p><strong>Email:</strong> {WebUtility.HtmlEncode(email.Trim())}</p>
+                <p><strong>Name:</strong> {WebUtility.HtmlEncode(name)}</p>
+                <p><strong>Email:</strong> {WebUtility.HtmlEncode(email)}</p>
                 <p><strong>Message:</strong><br />{safeMessage}</p>";
 
-            await _emailSender.SendEmailAsync(recipient, mailSubject, body);
+            var configuredRecipients = _configuration.GetSection("EmailSettings:ContactRecipients")
+                .GetChildren()
+                .Select(entry => entry.Value?.Trim())
+                .Where(value => !string.IsNullOrWhiteSpace(value))
+                .Select(value => value!)
+                .ToArray();
 
-            TempData["ContactSuccess"] = "Your message has been sent.";
-            return RedirectToAction(nameof(Index));
+            var recipients = configuredRecipients.Length > 0 ? configuredRecipients : DefaultContactRecipients;
+
+            try
+            {
+                await _emailSender.SendContactEmailAsync(recipients, replyAddress.Address, mailSubject, body);
+            }
+            catch (Exception ex) when (ex is SmtpException or InvalidOperationException or FormatException or ArgumentException)
+            {
+                // Do not log the visitor's message, the sender's password, or SMTP credentials.
+                _logger.LogWarning("Contact SMTP send could not be confirmed. Error type: {ErrorType}", ex.GetType().Name);
+                return ContactFailure("We could not confirm sending your message to the developers. Please try again later.",
+                    name, email, message);
+            }
+
+            TempData["ContactSuccess"] = "Your message has been sent to the developers.";
+            return RedirectToAction(nameof(Index), "Home", routeValues: null, fragment: "contact");
+        }
+
+        private IActionResult ContactFailure(string error, string name, string email, string message)
+        {
+            ViewData["ContactError"] = error;
+            // Keep the submitted text visible so the visitor can correct or retry it.
+            ViewData["ContactName"] = name;
+            ViewData["ContactEmail"] = email;
+            ViewData["ContactMessage"] = message;
+            return View(nameof(Index));
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
