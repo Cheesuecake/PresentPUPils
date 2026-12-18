@@ -271,10 +271,19 @@
                 <h1>Contact Us</h1>
                 <p>Send us a message</p>
 
-                <form id="contactForm">
-                    <input type="text" placeholder="Full Name" required>
-                    <input type="email" placeholder="Email" required>
-                    <textarea placeholder="Message" required></textarea>
+                @if (TempData["ContactSuccess"] is string contactSuccess)
+                {
+                    <p id="contactFeedback" class="alert alert-success" role="status">@contactSuccess</p>
+                }
+                @if (ViewData["ContactError"] is string contactError)
+                {
+                    <p id="contactFeedback" class="alert alert-danger" role="alert">@contactError</p>
+                }
+
+                <form id="contactForm" asp-controller="Home" asp-action="Contact" method="post">
+                    <input type="text" name="name" value="@(ViewData["ContactName"])" placeholder="Full Name" maxlength="100" autocomplete="name" aria-label="Full Name" required>
+                    <input type="email" name="email" value="@(ViewData["ContactEmail"])" placeholder="Email" maxlength="254" autocomplete="email" aria-label="Email" required>
+                    <textarea name="message" placeholder="Message" maxlength="4000" aria-label="Message" required>@(ViewData["ContactMessage"])</textarea>
                     <button type="submit">Send</button>
                 </form>
 
@@ -417,6 +426,14 @@
                 });
 
             });
+
+            // Keep the contact section visible after the server responds.
+            if (document.getElementById("contactFeedback")) {
+                const contactIndex = Array.from(pages).findIndex(page => page.id === "contact");
+                if (contactIndex !== -1) {
+                    showPage(contactIndex);
+                }
+            }
 
             // LOAD PAGE FROM URL HASH
             const initialHash = window.location.hash;

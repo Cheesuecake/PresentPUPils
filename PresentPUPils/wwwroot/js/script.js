@@ -64,20 +64,26 @@ if (siteView) {
 }
 
 
-/* =====================================================
-   CONTACT FORM DEMO
-   ===================================================== */
-
+/* The Contact form uses its real server POST. Only prevent duplicate clicks. */
 const contactForm = document.getElementById("contactForm");
 
 if (contactForm) {
-
-    contactForm.addEventListener("submit", function (event) {
-        event.preventDefault();
-        alert("Your message has been submitted!");
-        contactForm.reset();
+    contactForm.addEventListener("submit", function () {
+        const sendButton = contactForm.querySelector('button[type="submit"]');
+        if (sendButton) {
+            sendButton.disabled = true;
+            sendButton.textContent = "Sending...";
+        }
     });
 
+    // Restore the button if the user returns from the browser's back-forward cache.
+    window.addEventListener("pageshow", function () {
+        const sendButton = contactForm.querySelector('button[type="submit"]');
+        if (sendButton) {
+            sendButton.disabled = false;
+            sendButton.textContent = "Send";
+        }
+    });
 }
 
 
