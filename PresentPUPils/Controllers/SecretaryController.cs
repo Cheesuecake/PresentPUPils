@@ -8,7 +8,7 @@ using PresentPUPils.Services;
 
 namespace PresentPUPils.Controllers
 {
-    [Authorize]
+    [Authorize(Roles  = "Secretary")]
     public class SecretaryController : Controller
     {
         private readonly ApplicationDbContext _context;

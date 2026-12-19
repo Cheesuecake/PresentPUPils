@@ -21,7 +21,7 @@ namespace PresentPUPils.Services
         private const int FirstWarningThreshold = 2;
         private const int SecondWarningThreshold = 3;
 
-        public WarningStatusService(ApplicationDbContext context, EmailSender emailSender)
+        public WarningStatusService(ApplicationDbContext context, IEmailSender emailSender)
         {
             _context = context;
             _emailSender = emailSender;
